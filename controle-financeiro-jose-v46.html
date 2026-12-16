@@ -54,7 +54,7 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 .stem{position:absolute;width:2px;background:#3B6C7A;transform:translateX(-1px)}.stem.v{background:var(--rl)}
 .call{position:absolute;width:140px;height:68px;text-align:left;padding:8px 11px;border-radius:12px;background:var(--pn2);line-height:1.2}
 .call b{display:block;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.call span{font-weight:700;font-size:16px;display:block;white-space:nowrap}.call em{display:block;white-space:nowrap;font-style:normal;font-size:13px;color:var(--muted)}
-.call.v{background:var(--rl);color:#350A04}.call.v em{color:#5a1a10;font-weight:600}
+.call:hover{filter:brightness(1.12)}.call.v{background:var(--rl);color:#350A04}.call.v em{color:#5a1a10;font-weight:600}
 .strip{display:none}
 
 /* painéis */
@@ -392,7 +392,7 @@ function renderRule(v,bills){
  const bottom=l=>base+10+l*(CH+GAP);
  let html=today?`<div class="now" style="left:${at(today)}px;bottom:${FLOOR-8+shown(today)*32}px;height:${Math.max(40,base+22-FLOOR-shown(today)*32)}px"></div>`:'';
  placed.forEach(p=>{const late=p.open.some(o=>o.d.late),one=p.open.length===1,from=FLOOR-3+shown(p.d)*32;
-  html+=`<div class="stem${late?' v':''}" style="left:${p.x}px;bottom:${from}px;height:${bottom(p.level)-from+2}px"></div><button type="button" class="call${late?' v':''}" data-focus="${p.d}" style="left:${p.left}px;bottom:${bottom(p.level)}px"><b>${esc(one?shortName(p.open[0].x):p.open.length+' contas')}</b><span>${money(sum(p.open.map(o=>o.x)))}</span><em>${one?p.open[0].d.rel:p.open[0].d.rel.replace('venceu','venceram').replace('vence hoje','vencem hoje')}</em></button>`});
+  html+=`<div class="stem${late?' v':''}" style="left:${p.x}px;bottom:${from}px;height:${bottom(p.level)-from+2}px"></div><button type="button" class="call${late?' v':''}" ${one?`data-dot="${esc(p.open[0].x.id)}" data-key="${v.key}" title="Clique para marcar como paga"`:`data-focus="${p.d}" title="Clique nas bolinhas para marcar cada conta"`} style="left:${p.left}px;bottom:${bottom(p.level)}px"><b>${esc(one?shortName(p.open[0].x):p.open.length+' contas')}</b><span>${money(sum(p.open.map(o=>o.x)))}</span><em>${one?p.open[0].d.rel:p.open[0].d.rel.replace('venceu','venceram').replace('vence hoje','vencem hoje')}</em></button>`});
  const dots=d=>{const list=[...(by[d]||[])].sort((a,b)=>b.d.open-a.d.open),extra=list.length-MAX;return list.slice(0,MAX).map((o,i)=>{const more=extra>0&&i===MAX-1;const cls=`b ${o.d.open?(o.d.late?'bv':'ba'):'bp'}${d<4?' tl0':d>last-3?' tr0':''}`,name=esc(shortName(o.x));return more?`<button type="button" class="${cls}" data-focus="${d}" data-tip="Ver as ${list.length} contas do dia" aria-label="Ver as ${list.length} contas do dia ${d}">+${extra+1}</button>`:`<button type="button" class="${cls}" data-dot="${esc(o.x.id)}" data-key="${v.key}" data-tip="${name}, ${money(o.x.amount)}\n${o.d.open?'Clique para marcar como paga':'Clique para voltar para a pagar'}" aria-label="${name}, ${money(o.x.amount)}. ${o.d.open?'Marcar como paga':'Voltar para a pagar'}">${o.d.open?'':CHECK}</button>`}).join('')};
  plot.style.height=height+'px';plot.style.setProperty('--n',last);
  plot.innerHTML=html+`<div class="days" style="position:absolute;left:0;right:0;bottom:0">${days.map(d=>`<div class="day${d===today?' today':''}${[0,6].includes(wd(d))?' we':''}"><div class="st">${dots(d)}</div><div class="n">${d}</div><div class="w">${WEEK[wd(d)]}</div></div>`).join('')}</div>`;
