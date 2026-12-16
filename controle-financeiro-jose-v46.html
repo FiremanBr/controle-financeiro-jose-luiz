@@ -57,6 +57,7 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 .grid{display:grid;grid-template-columns:1.08fr 1.1fr 1.06fr 1fr;gap:16px;margin-top:16px;align-items:start}
 .p{background:var(--pn);border-radius:16px;padding:18px;min-width:0}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}.ph button{font-size:13px;font-weight:600;padding:9px 12px;border-radius:99px;background:var(--pn2);white-space:nowrap}.ph button:hover{background:#225261}
+.pa{display:flex;gap:8px;margin:10px 0 6px}.pa button{flex:1 1 auto;font-size:14px;font-weight:700;padding:10px 8px;border-radius:11px;background:var(--pn2);white-space:nowrap}.pa button:hover{filter:brightness(1.12)}.pa .a-inc{background:#39D6A0;color:#06251B}.pa .a-exp{background:var(--rl);color:#350A04}.pa .a-card{background:var(--yellow);color:var(--ink)}
 .row{display:flex;align-items:center;gap:10px;padding:8px 0;position:relative;transition:transform .22s,opacity .22s}.rows>*+*{border-top:1px solid var(--line)}
 .tick{width:44px;height:44px;margin:-6px -7px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%}.tick i{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--muted);display:grid;place-items:center;transition:background .2s,border-color .2s}.tick svg{width:19px;opacity:0}
 .tick:hover i{border-color:var(--gl)}.late .tick i{border-color:var(--rl)}.done .tick i{background:var(--gd);border-color:var(--gd);color:var(--gl)}.done .tick svg{opacity:1}
@@ -74,7 +75,7 @@ details{margin-top:10px;border-radius:12px;background:var(--deep);padding:0 12px
 .foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-size:14.5px;color:var(--muted)}.foot b{color:var(--text)}
 .big{font-size:36px;font-weight:800;margin-top:8px;font-stretch:108%;letter-spacing:-.01em;white-space:nowrap}
 .tank{height:34px;border-radius:10px;background:var(--deep);margin:14px 0 8px;overflow:hidden}.tank i{display:block;height:100%;background:var(--yellow);transition:width .4s}.tank i.over{background:var(--red)}
-.tl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;white-space:nowrap;color:var(--muted)}.inv{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.inv h3{white-space:nowrap}.inv button{padding:9px 10px}#invoiceSum{color:var(--text)}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;white-space:nowrap;color:var(--muted)}.inv{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}#invoiceSum{color:var(--text)}
 .card .hide+.inv{border:0;margin:0;padding:0}.card .row{padding:3px 0}.card .rows>*+*{border:0}.card .tick{height:36px;margin:-4px -12px -4px -12px}.card .tick i{width:20px;height:20px;border-width:2px}.card .tick svg{width:13px}.card .nm b{font-size:15px;font-weight:500}.card .nm span{display:none}.card .vl{font-size:15px;padding:2px 0}
 .closem{margin-top:16px;width:100%}
 .notice{margin:0 0 16px;padding:18px;border:2px solid var(--yellow);border-radius:16px}.notice p{margin:6px 0 14px;color:var(--muted);max-width:75ch}.acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -138,17 +139,17 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
  </div>
  <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div>
  <div class="grid">
-  <div class="p bills"><div class="ph"><h2 id="billsTitle">A pagar</h2><button type="button" id="bulkExpenseBtn">⇄ Todos os status</button></div><div class="sub" id="billsSub"></div><div class="rows" id="openBills"></div><details id="paidBox"><summary><span id="paidLabel"></span><b id="paidSum"></b></summary><div class="rows" id="paidBills"></div></details><details id="zeroBillBox"><summary><span id="zeroBillLabel"></span></summary><div class="rows" id="zeroBills"></div></details></div>
-  <div class="p"><div class="ph"><h2>Receitas</h2><button type="button" id="bulkIncomeBtn">⇄ Todos os status</button></div><div class="sub" id="incomeSub"></div><div class="rows" id="incomeRows"></div><details id="zeroIncomeBox"><summary><span id="zeroIncomeLabel"></span></summary><div class="rows" id="zeroIncomes"></div></details></div>
+  <div class="p bills"><h2 id="billsTitle">A pagar</h2><div class="sub" id="billsSub"></div><div class="pa"><button type="button" id="bulkExpenseBtn">⇄ Todos os status</button><button type="button" class="a-exp" data-add="expenses" data-panel>+ Despesa</button></div><div class="rows" id="openBills"></div><details id="paidBox"><summary><span id="paidLabel"></span><b id="paidSum"></b></summary><div class="rows" id="paidBills"></div></details><details id="zeroBillBox"><summary><span id="zeroBillLabel"></span></summary><div class="rows" id="zeroBills"></div></details></div>
+  <div class="p"><h2>Receitas</h2><div class="sub" id="incomeSub"></div><div class="pa"><button type="button" id="bulkIncomeBtn">⇄ Todos os status</button><button type="button" class="a-inc" data-add="incomes" data-panel>+ Receita</button></div><div class="rows" id="incomeRows"></div><details id="zeroIncomeBox"><summary><span id="zeroIncomeLabel"></span></summary><div class="rows" id="zeroIncomes"></div></details></div>
   <div class="p ch"><div class="ph"><h2>Mês a mês</h2><div class="lg"><i class="e"></i>Entrou<i class="s"></i>Saiu</div></div><div class="chart" id="chart"></div><div class="foot" id="chartFoot"></div></div>
-  <div class="p card"><div id="cardNow"><div class="ph"><h2>Cartão Sicredi</h2><button type="button" data-go="cards">Ajustar</button></div><div class="big" id="cardBig"></div><div class="sub" id="cardTurn"></div><div class="tank"><i id="cardTank"></i></div><div class="tl"><span id="cardUsed"></span><span id="cardLimit"></span></div><div class="tl"><span>Cartão Joás</span><span id="cardJoas"></span></div></div><div class="ph inv"><h3>Faturas do mês</h3><button type="button" id="bulkInvoiceBtn">⇄ Todos os status</button></div><div class="sub">Total <b id="invoiceSum"></b></div><div class="rows" id="invoiceRows"></div></div>
+  <div class="p card"><div id="cardNow"><div class="ph"><h2>Cartão Sicredi</h2><button type="button" data-go="cards">Ajustar</button></div><div class="big" id="cardBig"></div><div class="sub" id="cardTurn"></div><div class="tank"><i id="cardTank"></i></div><div class="tl"><span id="cardUsed"></span><span id="cardLimit"></span></div><div class="tl"><span>Cartão Joás</span><span id="cardJoas"></span></div></div><div class="inv"><h3>Faturas do mês</h3><div class="sub">Total <b id="invoiceSum"></b></div></div><div class="pa"><button type="button" id="bulkInvoiceBtn">⇄ Todos os status</button><button type="button" class="a-card" data-add="card" data-panel>+ Cartão</button></div><div class="rows" id="invoiceRows"></div></div>
  </div>
 </section>
 
 <section class="section page" id="cards"><h2>Cartões</h2><p class="sub">Ciclo do Sicredi até o dia 20</p>
  <div class="p"><div class="fields"><div class="field"><label for="cardSpentMetric">Já utilizado (R$)</label><input class="lg2" id="cardSpentMetric" type="text" inputmode="decimal"></div><div class="field"><label for="cardLimitMetric">Limite mensal definido (R$)</label><input class="lg2" id="cardLimitMetric" type="text" inputmode="decimal"></div><div class="field"><label for="cardJoasMetric">Cartão Joás (R$)</label><input class="lg2" id="cardJoasMetric" type="text" inputmode="decimal"></div><div><div class="metric-label">Disponível até a virada</div><div class="metric" id="cardAvailableMetric"></div></div></div><div class="tank"><i id="cardProgress"></i></div></div>
  <div class="p"><h2>Limite para as próximas quartas-feiras</h2><div id="wednesdayPlan"></div></div>
- <div class="p"><div class="ph"><h2>Faturas de <span id="cardsMonth"></span></h2><button type="button" id="bulkCardBtn">⇄ Todos os status</button></div><div class="rows" id="cardExpenseRows"></div><button type="button" class="secondary closem" data-add="card">+ Cartão</button></div>
+ <div class="p"><div class="ph"><h2>Faturas de <span id="cardsMonth"></span></h2></div><div class="pa"><button type="button" id="bulkCardBtn">⇄ Todos os status</button><button type="button" class="a-card" data-add="card">+ Cartão</button></div><div class="rows" id="cardExpenseRows"></div></div>
 </section>
 
 <section class="section page" id="installments"><h2>Parcelas</h2><p class="sub">Compras parceladas no cartão</p>
@@ -167,7 +168,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 <div class="tabbar" role="navigation" aria-label="Seções"><button type="button" class="active" data-tab="month">Mês</button><button type="button" data-tab="cards">Cartões</button><button type="button" class="plus" data-add aria-label="Lançar"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button type="button" data-tab="installments">Parcelas</button><button type="button" data-tab="settings">Backup</button></div>
 
 <dialog id="itemDlg" aria-labelledby="itemTitle"><form class="dlg" id="itemForm" novalidate><h2 id="itemTitle"></h2>
- <div class="seg" id="itemKind" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="kind" value="expenses"><span>Conta</span></label><label><input type="radio" name="kind" value="card"><span>Cartão</span></label><label><input type="radio" name="kind" value="incomes"><span>Receita</span></label></div>
+ <div class="seg" id="itemKind" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="kind" value="expenses"><span>Despesa</span></label><label><input type="radio" name="kind" value="card"><span>Cartão</span></label><label><input type="radio" name="kind" value="incomes"><span>Receita</span></label></div>
  <div class="field"><label for="itemName">Nome</label><input id="itemName" type="text" autocomplete="off"></div>
  <div class="two"><div class="field"><label for="itemAmount">Valor (R$)</label><input id="itemAmount" type="text" inputmode="decimal" placeholder="0,00"></div><div class="field" id="dueField"><label for="itemDue">Vence dia</label><input id="itemDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Sem dia"></div></div>
  <label class="chk"><input type="checkbox" id="itemDone"><span id="itemDoneLabel"></span></label>
@@ -348,7 +349,7 @@ function renderMonth(){
  $('incomeSub').textContent=inc.length?`Recebido ${money(got)}`+(sum(inc)-got>.004?`, falta ${money(sum(inc)-got)}`:''):'';
  $('incomeRows').innerHTML=inc.length?rows('incomes',inc):`<div class="empty">${v.current?'Nenhuma receita com valor.':v.incomes.length?'':'A lista de receitas deste mês não foi guardada, só o total.'}</div>`;
  fold('zeroIncomeBox','zeroIncomes',zeroInc,rows('incomes',zeroInc));$('zeroIncomeLabel').textContent=plural(zeroInc.length,'receita sem valor este mês','receitas sem valor este mês');
- $('bulkExpenseBtn').classList.toggle('hide',!v.expenses.length);$('bulkIncomeBtn').classList.toggle('hide',!v.incomes.length);$('closeFinanceMonthBtn').classList.toggle('hide',!v.current);const closedAt=((state.history||{})[v.key]||{}).closedAt;$('closedNote').textContent=v.current?'':closedAt?'Mês fechado em '+closedAt.split('-').reverse().join('/'):'Mês encerrado';$('closedNote').classList.toggle('hide',v.current);
+ $('bulkExpenseBtn').classList.toggle('hide',!v.expenses.length);$('bulkIncomeBtn').classList.toggle('hide',!v.incomes.length);$('closeFinanceMonthBtn').classList.toggle('hide',!v.current);const closedAt=((state.history||{})[v.key]||{}).closedAt;document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('hide',!hasLists(v.key)));$('closedNote').textContent=v.current?'':closedAt?'Mês fechado em '+closedAt.split('-').reverse().join('/'):'Mês encerrado';$('closedNote').classList.toggle('hide',v.current);
  const invoices=v.expenses.filter(isCardExpense);$('bulkInvoiceBtn').classList.toggle('hide',!invoices.length);$('invoiceSum').textContent=money(sum(invoices));$('invoiceRows').innerHTML=rows('expenses',invoices.filter(x=>+x.amount>0).sort((a,b)=>b.amount-a.amount));
  const now=monthData(activeMonth());$('cardsMonth').textContent=monthOnly(now.key).toLowerCase();$('cardExpenseRows').innerHTML=now.expenses.filter(isCardExpense).map(x=>rowHTML('expenses',x,now)).join('')||'<div class="empty">Nenhuma fatura lançada.</div>';
  const [y,m]=activeMonth().split('-').map(Number);$('closeFinanceMonthBtn').textContent=`Fechar ${monthOnly(activeMonth()).toLowerCase()} e iniciar ${new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long'})}`;
@@ -446,7 +447,7 @@ document.addEventListener('click',e=>{
  else if(el=t('[data-focus]'))focusOn(el.dataset.focus);
  else if(el=t('[data-month]')){goMonth(el.dataset.month);if(matchMedia('(max-width:819px)').matches)scrollTo({top:0,behavior:'smooth'})}
  else if(el=t('[data-inst]'))openInstallment(el.dataset.inst);
- else if(el=t('[data-add]'))openItem(el.dataset.add||'expenses');
+ else if(el=t('[data-add]'))openItem(el.dataset.add||'expenses',null,$('month').classList.contains('active')&&hasLists(viewMonth)?viewMonth:activeMonth());
  else if(el=t('[data-go]'))showTab(el.dataset.go);
  else if(el=t('[data-tab]'))showTab(el.dataset.tab);
  else if(el=t('[data-close]'))el.closest('dialog').close();
@@ -459,13 +460,13 @@ function endDrag(cancel){if(!drag)return;const d=drag;drag=null;if(!d.on)return;
 document.addEventListener('pointerup',()=>endDrag(false));document.addEventListener('pointercancel',()=>endDrag(true));
 
 /* ---------- janelas ---------- */
-let editing=null;
+let editing=null,addKey='';
+const hasLists=key=>key===activeMonth()||itemsOf('incomes',key).length+itemsOf('expenses',key).length>0;
 const kindNow=()=>$('itemForm').elements.kind.value;
-function itemLabels(){const k=kindNow();$('dueField').classList.toggle('hide',k==='incomes');$('itemDoneLabel').textContent=k==='incomes'?'Já recebi':'Já está paga'}
+function itemLabels(){const k=kindNow();if(!editing)$('itemTitle').textContent=({incomes:'Nova receita',expenses:'Nova despesa',card:'Nova fatura de cartão'})[k]+' em '+monthOnly(addKey).toLowerCase();$('dueField').classList.toggle('hide',k==='incomes');$('itemDoneLabel').textContent=k==='incomes'?'Já recebi':'Já está paga'}
 $('itemKind').onchange=itemLabels;
 function openItem(kind,id,key){
- const x=id&&findItem(kind,id,key);if(id&&!x)return;editing=x?{kind,id,key}:null;
- $('itemTitle').textContent=x?'Editar lançamento':'Novo lançamento';$('itemKind').classList.toggle('hide',!!x);$('itemForm').elements.kind.value=x?(kind==='incomes'?'incomes':isCardExpense(x)?'card':'expenses'):kind;
+ const x=id&&findItem(kind,id,key);if(id&&!x)return;editing=x?{kind,id,key}:null;addKey=key||activeMonth();if(x)$('itemTitle').textContent='Editar lançamento';$('itemKind').classList.toggle('hide',!!x);$('itemForm').elements.kind.value=x?(kind==='incomes'?'incomes':isCardExpense(x)?'card':'expenses'):kind;
  $('itemName').value=x?x.name:'';$('itemAmount').value=x?numberBR(x.amount):'';$('itemDue').value=x?dueDay(x)||'':'';$('itemDone').checked=!!x&&isDone(x);$('itemError').textContent='';$('itemRemove').classList.toggle('hide',!x);itemLabels();$('itemDlg').showModal();
  if(!x)$('itemName').focus();else if(matchMedia('(pointer:fine)').matches)$('itemAmount').select();
 }
@@ -477,7 +478,7 @@ $('itemForm').onsubmit=e=>{e.preventDefault();
  const x=editing?findItem(editing.kind,editing.id,editing.key):{id:crypto.randomUUID()};if(!x){$('itemDlg').close();toast('Esse lançamento foi removido em outro aparelho');return}
  if(k==='card')x.category='card';x.name=name;x.amount=Math.round(amount*100)/100;x.status=$('itemDone').checked?(kind==='incomes'?'Recebido':'Pago'):(kind==='incomes'?'A receber':'A pagar');
  if(kind==='expenses'&&(dueDay(x)||0)!==due)x.due=due;
- if(!editing){itemsOf(kind,activeMonth()).push(x);viewMonth=activeMonth()}$('itemDlg').close();save();toast(editing?'Lançamento salvo':`${shortName(x)} lançado`);
+ if(!editing)itemsOf(kind,hasLists(addKey)?addKey:activeMonth()).push(x);$('itemDlg').close();save();toast(editing?'Lançamento salvo':`${shortName(x)} lançado`);
 };
 $('itemRemove').onclick=()=>{if(!editing)return;const {kind,id,key}=editing,list=itemsOf(kind,key),index=list.findIndex(x=>String(x.id)===String(id)),x=list[index];$('itemDlg').close();if(!x)return;list.splice(index,1);save();toast(`${shortName(x)} removido`,()=>{if(!findItem(kind,id,key)){itemsOf(kind,key).splice(index,0,x);save()}})};
 
