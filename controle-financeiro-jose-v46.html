@@ -28,12 +28,14 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 /* topo do mês */
 .msel{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600;font-size:17px;margin:4px 0 8px}
 .msel button{width:38px;height:38px;border-radius:50%;background:var(--pn);font-size:22px;line-height:1;color:var(--text)}.msel button:disabled{opacity:.3;cursor:default}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap}
-.hero h1{font-size:clamp(38px,4.1vw,58px);line-height:1.02;font-weight:800;letter-spacing:-.02em}.hero h1 span{white-space:nowrap}
-.flow{flex:1 1 480px;max-width:620px}.pl{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
-.segs{display:flex;gap:4px}.segs i{flex:1;height:12px;background:var(--pn2);border-radius:3px;transition:background .35s}.segs i.f{background:var(--green)}
-dl{display:flex;justify-content:space-between;gap:12px;margin-top:18px}dt{color:var(--muted);font-size:15px}dd{font-weight:700;font-size:20px;margin:2px 0 0;white-space:nowrap}.neg{color:var(--rl)}
-#accountBalanceInput{width:118px;background:none;border:0;border-bottom:2px dotted var(--muted);font-weight:700;padding:0 0 1px;border-radius:0}
+.msel h1{font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.01em;min-width:8.6em;text-align:center;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.25fr);grid-template-rows:auto auto;gap:10px;margin-top:14px}
+.tiles.past{grid-template-columns:repeat(4,minmax(0,1fr))}
+.t{background:var(--pn);border-radius:14px;padding:12px 15px;min-width:0}.t span,.t label{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t b{display:block;font-size:clamp(18px,1.65vw,23px);font-weight:800;font-stretch:104%;margin-top:3px;white-space:nowrap}
+.pos{color:var(--gl)}.neg{color:var(--rl)}
+.segs{display:flex;gap:3px;margin-top:12px}.segs i{flex:1;height:12px;background:var(--pn2);border-radius:3px;transition:background .35s}.segs i.f{background:var(--green)}
+.acc{grid-column:5;grid-row:1/3;background:var(--pn2);padding:13px 16px}.acc small{color:var(--muted);font-size:13px;display:block}
+.accin{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;margin:5px 0 9px}#accountBalanceInput{flex:1;min-width:0;width:100%;font-size:20px;font-weight:700;padding:7px 11px;background:var(--deep);border:1px solid #3b6c7a;border-radius:10px}
 
 /* linha do mês */
 .rule{position:relative;margin-top:22px;border-radius:16px;background:var(--pn);padding:16px 12px 12px}
@@ -80,7 +82,6 @@ details{margin-top:10px;border-radius:12px;background:var(--deep);padding:0 12px
 .page{max-width:1000px;margin:8px auto 0}.page>h2{font-size:34px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}.page .p{margin-top:16px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.field label,.metric-label{display:block;color:var(--muted);font-size:14.5px;margin-bottom:5px}
 input[type=text],input[type=number],select,.in{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:600;min-width:0}.fields .metric{font-size:26px;font-weight:800;white-space:nowrap}.fields input.lg2{font-size:22px;font-weight:700}
-#accountBalanceInput{padding:0 0 1px}
 table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-weight:500;font-size:14px;padding:8px 8px 8px 0}td{padding:10px 8px 10px 0;border-top:1px solid var(--line)}.amount{font-weight:700;white-space:nowrap}
 td .secondary,td .danger{padding:8px 11px;font-size:14px;margin-left:4px}td:last-child{text-align:right;white-space:nowrap;padding-right:0}
 .month-buttons{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px}.month-buttons button{white-space:nowrap;flex:none}.month-buttons .active{background:var(--yellow);color:var(--ink);font-weight:700}
@@ -94,11 +95,13 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140px);background:var(--text);color:#0B2730;border-radius:99px;padding:10px 12px 10px 20px;font-weight:600;display:flex;gap:12px;align-items:center;visibility:hidden;transition:transform .25s,visibility .25s;z-index:60;max-width:calc(100vw - 24px);white-space:nowrap}#toast.on{visibility:visible;transform:translate(-50%,0)}#toast span{overflow:hidden;text-overflow:ellipsis}#toast button{font-weight:800;padding:8px 12px;border-radius:99px;background:#d5e2df}
 #pairModal{display:none;position:fixed;inset:0;z-index:99;background:#04141ae6;align-items:center;justify-content:center;padding:16px;overflow:auto}.pair-box{width:min(100%,380px);background:var(--pn);border-radius:20px;padding:22px;text-align:center}#pairQr svg{width:100%;max-width:280px;height:auto;border-radius:12px;background:#fff;margin:14px auto}#syncPairCode{font-size:20px;font-weight:800;letter-spacing:2px;color:var(--gl);margin:8px 0 14px}
 
+@media(max-width:1060px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.acc{grid-column:1/5;grid-row:auto}}
 @media(max-width:1239px){.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:819px){
  .app{padding:0 18px calc(110px + env(safe-area-inset-bottom))}header{padding:12px 0 8px;justify-content:space-between}.logo br{display:none}.logo{font-size:15px}.nav,header .primary{display:none}.sync-pill{font-size:14px;padding:7px 10px}
  .msel{justify-content:space-between;margin:4px 0 10px}.msel button{width:44px;height:44px}
- .hero h1{font-size:min(46px,11.6vw)}.hero h1 .tail{display:none}.hero h1 span{display:block}.top{display:block}.flow{margin-top:14px;max-width:none}.pl{order:2}.flow{display:flex;flex-direction:column}.segs{order:1;margin-bottom:8px}.pl{font-weight:500;color:var(--muted);font-size:14.5px;margin:0}dl{order:3;margin-top:14px}dt{font-size:13.5px}dd{font-size:16px}#accountBalanceInput{width:92px}dl .end{display:none}
+ .msel h1{font-size:22px;min-width:0}.tiles,.tiles.past{grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.t{padding:10px 13px}.t span,.t label{font-size:13.5px}.t b{font-size:min(19px,5vw)}.segs{margin-top:9px}
+ .acc{grid-column:1/3;grid-row:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:center}.acc label{grid-area:1/1}.accin{grid-area:2/1/4/2;margin:3px 0 0;align-self:start}.acc span{grid-area:1/2}.acc b{grid-area:2/2;margin:3px 0 0}.acc small{grid-area:3/2;font-size:12px}
  .rule{display:none}.strip{display:flex;gap:8px;overflow-x:auto;margin:18px -18px 0;padding:0 18px 4px;scrollbar-width:none;scroll-snap-type:x proximity}.strip::-webkit-scrollbar{display:none}
  .wk{flex:0 0 44px;height:64px;border-radius:13px;text-align:center;padding:8px 0 0;background:var(--pn);position:relative;scroll-snap-align:center}.wk span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}.wk b{font-size:18px}.wk.on{background:var(--yellow);color:var(--ink)}.wk.on span{color:#5a4300}.wk i{position:absolute;bottom:5px;left:19px;width:6px;height:6px;border-radius:50%;background:var(--text)}.wk i.v{background:var(--rl)}.wk.on i{background:var(--ink)}
  .grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}.bills{margin:0 -18px;border-radius:26px;padding:18px}.nm b{font-size:17px}.vl{font-size:17px}.row{gap:12px;padding:11px 0}
@@ -120,10 +123,18 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 
 <main>
 <section class="section active" id="month">
- <div class="hero"><div class="msel"><button type="button" id="prevMonth" aria-label="Mês anterior">‹</button><span id="monthName"></span><button type="button" id="nextMonth" aria-label="Próximo mês">›</button></div>
- <div class="top"><h1 id="headline"></h1>
- <div class="flow"><div class="pl"><span id="paidCount"></span><span class="end" id="endShort"></span></div><div class="segs" id="segs" aria-hidden="true"></div>
- <dl><div><dt>Entra</dt><dd id="inTotal"></dd></div><div><dt>Sai</dt><dd id="outTotal"></dd></div><div id="accountBox"><dt><label for="accountBalanceInput">Em conta</label></dt><dd>R$ <input id="accountBalanceInput" type="text" inputmode="decimal" title="Toque para alterar"></dd></div><div class="end"><dt>Fecha em</dt><dd id="endTotal"></dd></div></dl></div></div></div>
+ <div class="msel"><button type="button" id="prevMonth" aria-label="Mês anterior">‹</button><h1 id="monthName"></h1><button type="button" id="nextMonth" aria-label="Próximo mês">›</button></div>
+ <div class="tiles" id="tiles">
+  <div class="t" id="boxReceivable"><span>Receitas a receber</span><b id="tReceivable" class="pos"></b></div>
+  <div class="t" id="boxFixed"><span>Despesas fixas</span><b id="tFixed" class="neg"></b></div>
+  <div class="t" id="boxCards"><span>Despesas cartões</span><b id="tCards" class="neg"></b></div>
+  <div class="t" id="boxOut"><span>Total despesas</span><b id="tOut" class="neg"></b></div>
+  <div class="t" id="boxReceived"><span>Recebido</span><b id="tReceived" class="pos"></b></div>
+  <div class="t" id="boxPaid"><span>Pago</span><b id="tPaid" class="neg"></b></div>
+  <div class="t" id="boxCount"><span id="paidCount"></span><div class="segs" id="segs" aria-hidden="true"></div></div>
+  <div class="t" id="boxForecast"><span id="forecastLabel"></span><b id="tForecast"></b></div>
+  <div class="t acc" id="boxAccount"><label for="accountBalanceInput">Saldo em conta</label><div class="accin">R$ <input id="accountBalanceInput" type="text" inputmode="decimal" autocomplete="off"></div><span>Saldo disponível</span><b id="tAvail"></b><small>conta + receitas − despesas</small></div>
+ </div>
  <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div>
  <div class="grid">
   <div class="p bills"><div class="ph"><h2 id="billsTitle">A pagar</h2><button type="button" id="bulkExpenseBtn">⇄ Todos os status</button></div><div class="sub" id="billsSub"></div><div class="rows" id="openBills"></div><details id="paidBox"><summary><span id="paidLabel"></span><b id="paidSum"></b></summary><div class="rows" id="paidBills"></div></details><details id="zeroBillBox"><summary><span id="zeroBillLabel"></span></summary><div class="rows" id="zeroBills"></div></details></div>
@@ -231,6 +242,20 @@ function normalizeState(s){
  return s;
 }
 normalizeState(state);
+// Meses guardados só com os totais: procura, nas cópias antigas deste navegador, uma lista do mesmo mês que some exatamente os mesmos valores.
+function recoverLists(){
+ const missing=Object.entries(state.history||{}).filter(([,h])=>!(h.incomeItems||[]).length&&!(h.expenseItems||[]).length&&(h.income||h.expenses));if(!missing.length)return false;
+ const cents=v=>Math.round((+v||0)*100),total=list=>cents((Array.isArray(list)?list:[]).reduce((s,x)=>s+(+x.amount||0),0)),copies=[];
+ try{Object.keys(localStorage).filter(k=>k.startsWith('finjose_v2_backup')).sort().reverse().forEach(k=>{try{const c=JSON.parse(localStorage.getItem(k));if(c&&typeof c==='object')copies.push(c)}catch(e){}})}catch(e){}
+ let found=false;
+ missing.forEach(([key,h])=>{
+  const fits=(inc,exp)=>Array.isArray(inc)&&Array.isArray(exp)&&inc.length+exp.length>0&&total(inc)===cents(h.income)&&total(exp)===cents(h.expenses);
+  for(const c of copies){const past=(c.history||{})[key]||{},pair=fits(past.incomeItems,past.expenseItems)?[past.incomeItems,past.expenseItems]:c.month===key&&fits(c.incomes,c.expenses)?[c.incomes,c.expenses]:null;
+   if(pair){h.incomeItems=structuredClone(pair[0]);h.expenseItems=structuredClone(pair[1]);found=true;break}}
+ });
+ return found;
+}
+if(recoverLists())localStorage.setItem('finjose_v2',JSON.stringify(state));
 function save(){store();render()}
 function store(){localStorage.setItem('finjose_v2',JSON.stringify(state));if(typeof queueDevicePush==='function')queueDevicePush()}
 
@@ -299,22 +324,23 @@ function fold(boxId,rowsId,items,html){$(boxId).classList.toggle('hide',!items.l
 function renderMonth(){
  const v=monthData(viewMonth),keys=monthKeys(),i=keys.indexOf(viewMonth);
  $('monthName').textContent=monthLabel(v.key);$('prevMonth').disabled=i<=0;$('nextMonth').disabled=i>=keys.length-1;
- const valued=v.expenses.filter(x=>+x.amount>0),open=valued.filter(x=>!isDone(x)),paid=valued.filter(isDone),left=sum(open),name=monthOnly(v.key);
- $('headline').innerHTML=!v.current?`${esc(name)} <span>fechou em</span> <br><span>${signed(v.balance)}</span>`
-  :!valued.length?'Nenhuma conta lançada':!open.length?`<span>${esc(name)}</span> <span>quitado</span>`
-  :`Faltam <span>${money(left)}</span><span class="tail"><br>para quitar ${esc(name.toLowerCase())}</span>`;
- $('paidCount').textContent=valued.length?`${paid.length} de ${valued.length} contas pagas`:v.current?'':'Só os totais deste mês foram guardados';
- $('endShort').textContent=matchMedia('(max-width:819px)').matches&&v.current?'Fecha em '+signed(v.balance):'';
+ const valued=v.expenses.filter(x=>+x.amount>0),open=valued.filter(x=>!isDone(x)),paid=valued.filter(isDone);
+ const known=v.incomes.length+v.expenses.length>0||v.current,show=(id,on)=>$('box'+id).classList.toggle('hide',!on),put=(id,value)=>{$('t'+id).textContent=signed(value)};
+ const cards=valued.filter(isCardExpense),received=sum(v.incomes.filter(isDone)),forecast=v.income-v.outgo;
+ ['Receivable','Fixed','Cards','Paid','Count'].forEach(id=>show(id,known));show('Account',v.current);$('tiles').classList.toggle('past',!v.current);
+ $('boxReceived').querySelector('span').textContent=known?'Recebido':'Entrou';$('boxOut').querySelector('span').textContent=known?'Total despesas':'Saiu';
+ put('Receivable',v.income-received);put('Fixed',sum(valued)-sum(cards));put('Cards',sum(cards));put('Out',v.outgo);put('Received',known?received:v.income);put('Paid',sum(paid));
+ $('forecastLabel').textContent=v.current?'Previsão do mês':'Fechou em';put('Forecast',forecast);put('Avail',v.balance);[['tForecast',forecast],['tAvail',v.balance]].forEach(([id,n])=>{$(id).classList.toggle('neg',n<0);$(id).classList.toggle('pos',n>=0)});
+ $('paidCount').textContent=`${paid.length} de ${valued.length} pagas`;
  const segs=$('segs'),count=Math.min(valued.length,40);if(segs.children.length!==count)segs.innerHTML='<i></i>'.repeat(count);
  [...segs.children].forEach((el,n)=>el.classList.toggle('f',n<Math.round(paid.length/Math.max(1,valued.length)*count)));
- $('inTotal').textContent=money(v.income);$('outTotal').textContent=money(v.outgo);$('endTotal').textContent=signed(v.balance);$('endTotal').classList.toggle('neg',v.balance<0);
- $('accountBox').classList.toggle('hide',!v.current);$('cardNow').classList.toggle('hide',!v.current);const account=$('accountBalanceInput');if(document.activeElement!==account)account.value=numberBR(state.accountBalance);
+ $('cardNow').classList.toggle('hide',!v.current);const account=$('accountBalanceInput');if(document.activeElement!==account)account.value=numberBR(state.accountBalance);
 
  const order=x=>{const d=dueInfo(x,v);return (d.late?0:100)+(d.day||60)};
  open.sort((a,b)=>order(a)-order(b));paid.sort((a,b)=>(dueDay(a)||60)-(dueDay(b)||60));
  const zeroBills=v.expenses.filter(x=>!(+x.amount>0)),rows=(kind,list)=>list.map(x=>rowHTML(kind,x,v)).join('');
  const showOpen=v.current||open.length>0;$('billsTitle').textContent=showOpen?'A pagar':'Contas';
- const cards=valued.filter(isCardExpense);$('billsSub').textContent=valued.length?`Fixas ${money(sum(valued)-sum(cards))} e cartões ${money(sum(cards))}`:'';
+ $('billsSub').textContent=open.length?`Falta pagar ${money(sum(open))}`:'';
  const listed=showOpen?open:[...valued].sort((a,b)=>(dueDay(a)||60)-(dueDay(b)||60));$('openBills').innerHTML=listed.length?rows('expenses',listed):`<div class="empty">${v.expenses.length?(v.current?'Tudo pago por aqui.':''):v.current?'Toque em “Lançar” para incluir a primeira conta.':'A lista de contas deste mês não foi guardada, só os totais.'}</div>`;
  fold('paidBox','paidBills',showOpen?paid:[],showOpen?rows('expenses',paid):'');$('paidLabel').textContent=plural(paid.length,'conta já paga','contas já pagas');$('paidSum').textContent=money(sum(paid));
  fold('zeroBillBox','zeroBills',zeroBills,rows('expenses',zeroBills));$('zeroBillLabel').textContent=plural(zeroBills.length,'conta sem valor este mês','contas sem valor este mês');
@@ -555,7 +581,7 @@ const FIN_BACKUP='finjose_v2_backup_sync_';
 function finBackupLocal(){
  try{
   const keys=Object.keys(localStorage).filter(k=>k.startsWith(FIN_BACKUP)).sort();
-  while(keys.length>4)localStorage.removeItem(keys.shift());
+  while(keys.length>60)localStorage.removeItem(keys.shift());
   const current=localStorage.getItem('finjose_v2');
   if(current)localStorage.setItem(FIN_BACKUP+new Date().toISOString().replace(/[:.]/g,'-'),current);
  }catch(e){}
@@ -577,6 +603,7 @@ async function finSync(){
      if(!base)finBackupLocal();
      state=finClone(next);localStorage.setItem('finjose_v2',JSON.stringify(state));initMonths();render();
     }
+    if(recoverLists()){localStorage.setItem('finjose_v2',JSON.stringify(state));render();}
     finSetBase(theirs);
     if(finSame(state,theirs)){ok=true;break;}
    }
