@@ -129,12 +129,16 @@ button.cards-tab{background:var(--yellow)!important;color:#342708!important;bord
 /* Botões de status em lote */
  .section-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap;min-width:0}.section-actions .bulk-status{padding:8px 10px;font-size:11px;white-space:nowrap}.section-actions>button{flex-shrink:0}.section-actions .add-card{display:inline-block;width:auto;min-width:0;margin-top:0;padding:8px 11px;font-size:12px;white-space:nowrap}@media(max-width:520px){.section-actions{gap:5px}.section-actions .bulk-status{padding:7px 7px;font-size:10px}.section-actions .add-income,.section-actions .add-expense{padding:9px 10px;font-size:12px}.section-actions .add-card{padding:7px 8px;font-size:11px}}
 .panel-head:has(.section-actions){flex-wrap:wrap;gap:8px}.section-actions{min-width:max-content;margin-left:auto}
+.sync-pill{width:auto;margin:0;padding:9px 12px;border-radius:10px;font-weight:800}.sync-pill.off{background:var(--green);color:#06251b}.sync-pill.ok,.sync-pill.busy{background:#173c36;color:#7cf0c6;border:1px solid #2f7d66}.sync-pill.error{background:#493d20;color:var(--yellow);border:1px solid #806b31}
+#pairModal{display:none;position:fixed;inset:0;z-index:9999;background:#08111fe8;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#pairModal .pair-box{width:min(100%,380px);background:var(--panel);border:1px solid #344860;border-radius:18px;padding:20px;text-align:center}
+#pairQr svg{width:100%;max-width:280px;height:auto;border-radius:12px;background:#fff;margin:14px auto;display:block}
 </style>
 </head>
-<body><div class="app">
+<body><div id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pairTitle"><div class="pair-box"><h2 id="pairTitle">Ligar outro aparelho</h2><div id="pairInfo" role="status" style="margin-top:8px"></div><div id="pairQr"></div><div class="sub">Sem câmera? Digite este código no outro aparelho, em Dados e backup:</div><div id="syncPairCode" style="font-size:20px;font-weight:900;letter-spacing:2px;color:var(--green);margin:8px 0 14px"></div><button id="pairClose" type="button" class="secondary">Fechar</button></div></div><div class="app">
 <header class="top"><div class="brand"><div class="logo">R$</div><div><h1>Controle Financeiro José Luiz</h1></div></div></header>
-<div class="period"><span class="sub">Período do painel</span><select id="monthFilter"></select><span class="pill" id="selectedMonthLabel">Outubro</span><button id="closeFinanceMonthBtn" type="button" class="secondary" style="width:auto;margin:0;padding:9px 12px">Fechar mês e iniciar próximo</button></div>
-<div id="noDataNotice" role="status" style="display:none;margin:0 0 16px;padding:16px;border:1px solid var(--yellow);border-radius:14px;background:rgba(255,200,60,.08)"><strong>Este navegador está sem os seus dados</strong><div class="sub" style="margin:6px 0 12px">Seus meses continuam salvos na nuvem e nos aparelhos já conectados. Para vê-los aqui, gere um código em um aparelho conectado (Dados e backup → Gerar código) e digite-o neste, ou importe um backup. Se for começar do zero, é só lançar a primeira receita ou despesa.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="noDataConnectBtn" type="button">Conectar com código</button><button id="noDataImportBtn" type="button" class="secondary">Importar backup</button></div></div>
+<div class="period"><span class="sub">Período do painel</span><select id="monthFilter"></select><span class="pill" id="selectedMonthLabel">Outubro</span><button id="closeFinanceMonthBtn" type="button" class="secondary" style="width:auto;margin:0;padding:9px 12px">Fechar mês e iniciar próximo</button><button id="syncPill" type="button" class="sync-pill off">📱 Ligar ao celular</button></div>
+<div id="noDataNotice" role="status" style="display:none;margin:0 0 16px;padding:16px;border:1px solid var(--yellow);border-radius:14px;background:rgba(255,200,60,.08)"><strong>Este navegador está sem os seus dados</strong><div class="sub" style="margin:6px 0 12px">Seus meses continuam salvos na nuvem e nos aparelhos já conectados. Para vê-los aqui, abra o aplicativo no aparelho que mostra seus dados, entre em Dados e backup → Ligar outro aparelho e digite aqui o código que aparecer. Você também pode importar um backup. Se for começar do zero, é só lançar a primeira receita ou despesa.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="noDataConnectBtn" type="button">Conectar com código</button><button id="noDataImportBtn" type="button" class="secondary">Importar backup</button></div></div>
 <section class="cards">
 <div class="card"><div class="metric-label">Receitas a receber</div><div class="metric positive" id="receivableMetric">R$ 0,00</div><div class="metric-note">Entradas com situação “A receber”</div></div>
 <div class="card" style="display:none" aria-hidden="true"><div class="metric-label">Receitas recebidas</div><div class="metric positive" id="incomeMetric">R$ 0,00</div><div class="metric-note">Entradas confirmadas no período</div></div>
@@ -176,18 +180,14 @@ button.cards-tab{background:var(--yellow)!important;color:#342708!important;bord
 <strong>Sincronização entre dispositivos</strong>
 <div id="syncStatus" role="status" aria-live="polite" class="sub" style="margin:8px 0 12px">Verificando vínculo deste aparelho…</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button id="syncPublishLocalBtn" type="button">Enviar dados deste PC para a nuvem</button>
-<button id="syncPullCloudBtn" type="button" class="secondary">Receber dados da nuvem</button>
-<button id="syncCreatePairBtn" type="button" class="secondary">Gerar código para conectar outro aparelho</button>
-</div>
-<div id="syncPairBox" style="display:none;margin-top:12px;padding:12px;border:1px solid #39d6a0;border-radius:10px;text-align:center">
-<div class="sub">Código de pareamento · válido por 10 minutos</div><div id="syncPairCode" style="font-size:27px;font-weight:900;letter-spacing:3px;color:#39d6a0;margin:8px"></div><div class="sub">No outro aparelho, digite este código em “Conectar este aparelho”.</div>
+<button id="syncCreatePairBtn" type="button">📱 Ligar outro aparelho</button>
+<button id="syncNowBtn" type="button" class="secondary">Sincronizar agora</button>
 </div>
 <div style="margin-top:14px;border-top:1px solid #344860;padding-top:12px">
-<label for="syncPairInput" class="sub" style="display:block;margin-bottom:6px">Conectar este aparelho usando o código gerado em outro já conectado</label>
+<label for="syncPairInput" class="sub" style="display:block;margin-bottom:6px">Sem câmera? Digite aqui o código que aparece embaixo do QR Code do outro aparelho</label>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="syncPairInput" inputmode="text" autocomplete="off" maxlength="16" placeholder="Código de 16 caracteres" style="flex:1;min-width:180px;background:#0c1524;color:var(--text);border:1px solid #31445c;border-radius:10px;padding:11px"><button id="syncJoinPairBtn" type="button" class="secondary">Conectar este aparelho</button></div>
 </div>
-<p class="sub" style="margin:12px 0 0">Para conectar outro celular ou navegador, gere o código em um aparelho que já mostra seus dados e digite-o no novo. Os dados locais são preservados em backup antes de qualquer substituição.</p>
+<p class="sub" style="margin:12px 0 0">Depois de ligados, o que você marcar em um aparelho aparece no outro em poucos segundos.</p>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px"><button id="exportBtn" class="secondary">Exportar backup</button><button id="importBtn" class="secondary">Importar backup</button><input id="importFile" type="file" accept=".json" class="hide"><button id="exportCsv" class="secondary">Exportar previsões CSV</button></div>
 <div class="notice">Os dados financeiros são armazenados localmente e sincronizados por conexão segura com o serviço do projeto. Não compartilhe códigos de pareamento com terceiros.</div>
@@ -444,14 +444,21 @@ if($('captureShareBtn'))$('captureShareBtn').addEventListener('click',()=>{
 });
 
 </script>
+<script src="qrcode.js"></script>
 <script>
-/* Sincronização entre dispositivos via Edge Function com token individual por aparelho. */
+/* Sincronização automática entre aparelhos.
+   Cada aparelho guarda a última versão que recebeu da nuvem (base). Ao sincronizar, compara base, aparelho e nuvem
+   e junta as alterações dos dois lados, em vez de um apagar o outro. */
 const FIN_SUPABASE_URL='https://zxdnyadoouqfmfptypae.supabase.co';
 const FIN_SUPABASE_KEY='sb_publishable_gz5e_tvJCK4SRx_qRsB0mw_i68TjbsS';
 const FIN_SYNC_URL=FIN_SUPABASE_URL+'/functions/v1/financeiro-device-sync';
-let finSyncReady=false, finSyncRevision=0, finSyncBusy=false, finSyncDirty=false, finSyncConflict=false, finSyncQueue=Promise.resolve(), finSyncLastPull=0;
-const finSyncStatus=document.getElementById('syncStatus');
-function finSyncMsg(message){if(finSyncStatus)finSyncStatus.textContent=String(message||'');}
+let finSyncBusy=false,finSyncPending=false,finSyncTimer=null;
+function finSyncMsg(message){const el=document.getElementById('syncStatus');if(el)el.textContent=String(message||'');}
+function finSyncPill(kind){
+ const el=document.getElementById('syncPill');if(!el)return;
+ el.textContent={off:'📱 Ligar ao celular',busy:'↻ Sincronizando…',ok:'✓ Sincronizado',error:'⚠ Sem conexão'}[kind];
+ el.className='sync-pill '+kind;
+}
 function finSyncToken(){return localStorage.getItem('finjose_sync_device_token')||'';}
 async function finSyncApi(body,token){
  const headers={'Content-Type':'application/json','apikey':FIN_SUPABASE_KEY};
@@ -461,133 +468,113 @@ async function finSyncApi(body,token){
  if(!response.ok){const error=new Error(data.error||'Falha na sincronização.');error.status=response.status;throw error;}
  return data;
 }
+const finClone=x=>JSON.parse(JSON.stringify(x));
+const finCanon=x=>Array.isArray(x)?'['+x.map(finCanon).join()+']':x&&typeof x==='object'?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+finCanon(x[k])).join()+'}':JSON.stringify(x===undefined?null:x);
+const finSame=(a,b)=>finCanon(a)===finCanon(b);
+function finMerge(base,mine,theirs){
+ if(finSame(mine,theirs)||finSame(mine,base))return theirs;
+ if(finSame(theirs,base))return mine;
+ const list=x=>Array.isArray(x)&&x.every(i=>i&&i.id!=null);
+ if(list(mine)&&list(theirs)){
+  const byId=x=>new Map((list(x)?x:[]).map(i=>[String(i.id),i])),b=byId(base),m=byId(mine),t=byId(theirs),out=[];
+  t.forEach((item,id)=>{if(m.has(id))out.push(finMerge(b.get(id),m.get(id),item));else if(!b.has(id))out.push(item);});
+  m.forEach((item,id)=>{if(!t.has(id)&&!b.has(id))out.push(item);});
+  return out;
+ }
+ const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(object(mine)&&object(theirs)){
+  const out={};
+  new Set([...Object.keys(theirs),...Object.keys(mine)]).forEach(k=>{const v=finMerge(object(base)?base[k]:undefined,mine[k],theirs[k]);if(v!==undefined)out[k]=v;});
+  return out;
+ }
+ return mine;
+}
+function finBase(){try{return JSON.parse(localStorage.getItem('finjose_sync_base')||'null');}catch(e){return null;}}
+function finSetBase(value){try{localStorage.setItem('finjose_sync_base',JSON.stringify(value));}catch(e){}}
+const FIN_BACKUP='finjose_v2_backup_sync_';
 function finBackupLocal(){
- try{const current=localStorage.getItem('finjose_v2');if(current)localStorage.setItem('finjose_v2_backup_sync_'+new Date().toISOString().replace(/[:.]/g,'-'),current);}catch(e){}
-}
-function finSetReady(revision){
- finSyncRevision=Number(revision)||0;finSyncReady=true;finSyncConflict=false;finSyncDirty=false;
- finSyncMsg('Conectado. Sincronização automática ativada. Última revisão recebida: '+finSyncRevision+'.');
-}
-async function finPublishLocal(){
- const token=finSyncToken();
- if(!token){finSyncMsg('Este aparelho ainda não está pareado. Gere um código em um aparelho conectado e digite-o aqui.');return;}
- if(!hasFinanceData()){finSyncMsg('Este navegador está sem dados. Nada foi enviado, para não apagar a cópia da nuvem.');return;}
- const button=document.getElementById('syncPublishLocalBtn');if(button)button.disabled=true;
  try{
-  finSyncBusy=true;
-  const latest=await finSyncApi({op:'pull'},token);
-  const snapshot=JSON.parse(JSON.stringify(state));
-  const result=await finSyncApi({op:'push',state:snapshot,expected_revision:Number(latest.revision)||0},token);
-  finSetReady(result.revision);
-  finSyncMsg('Dados deste aparelho publicados na nuvem com sucesso (revisão '+result.revision+'). Os outros aparelhos já podem recebê-los.');
+  const keys=Object.keys(localStorage).filter(k=>k.startsWith(FIN_BACKUP)).sort();
+  while(keys.length>4)localStorage.removeItem(keys.shift());
+  const current=localStorage.getItem('finjose_v2');
+  if(current)localStorage.setItem(FIN_BACKUP+new Date().toISOString().replace(/[:.]/g,'-'),current);
+ }catch(e){}
+}
+async function finSync(){
+ const token=finSyncToken();
+ if(!token){finSyncPill('off');finSyncMsg('Este aparelho ainda não está ligado a outro.');return false;}
+ if(finSyncBusy){finSyncPending=true;return false;}
+ finSyncBusy=true;finSyncPending=false;let ok=false;
+ try{
+  for(let attempt=0;attempt<6&&!ok;attempt++){
+   const cloud=await finSyncApi({op:'pull'},token);
+   if(finSyncToken()!==token)return false;
+   const valid=cloud.state&&Array.isArray(cloud.state.incomes)&&Array.isArray(cloud.state.expenses);
+   if(valid){
+    const theirs=normalizeState(cloud.state),base=finBase();
+    const next=base&&hasFinanceData()?finMerge(base,state,theirs):theirs;
+    if(!finSame(next,state)){
+     if(!base)finBackupLocal();
+     state=finClone(next);localStorage.setItem('finjose_v2',JSON.stringify(state));initMonths();render();
+    }
+    finSetBase(theirs);
+    if(finSame(state,theirs)){ok=true;break;}
+   }
+   if(!hasFinanceData()){ok=true;break;}
+   const snapshot=finClone(state);
+   try{await finSyncApi({op:'push',state:snapshot,expected_revision:Number(cloud.revision)||0},token);finSetBase(snapshot);ok=finSame(state,snapshot);}
+   catch(error){if(error.status!==409)throw error;}
+  }
+  finSyncPill(ok?'ok':'busy');
+  finSyncMsg('Ligado. Última sincronização às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.');
  }catch(error){
-  if(error.status===409){finSyncConflict=true;finSyncMsg('Houve alteração simultânea. Nada foi sobrescrito. Clique novamente para publicar a versão deste PC após conferir os dados.');}
-  else finSyncMsg('Não foi possível enviar os dados: '+error.message);
- }finally{finSyncBusy=false;if(button)button.disabled=false;}
+  if(error.status===401){finSyncPill('off');finSyncMsg('Este aparelho não está mais ligado aos outros. Ligue novamente pelo QR Code.');}
+  else{finSyncPill('error');finSyncMsg('Sem conexão agora. O que você alterar fica guardado aqui e é enviado quando a conexão voltar.');}
+ }finally{finSyncBusy=false;if(finSyncPending)queueDevicePush();}
+ return ok;
 }
-async function finPullCloud(){
- const token=finSyncToken();
- if(!token){finSyncMsg('Este aparelho não está pareado. Gere um código em um aparelho conectado e digite-o aqui.');return;}
- const button=document.getElementById('syncPullCloudBtn');if(button)button.disabled=true;
- try{
-  const result=await finSyncApi({op:'pull'},token);
-  if(!result.state){finSyncMsg('Ainda não há cópia na nuvem. No PC, publique os dados primeiro.');return;}
-  if(!Array.isArray(result.state.incomes)||!Array.isArray(result.state.expenses))throw new Error('A cópia na nuvem está incompleta; os dados locais foram mantidos.');
-  finBackupLocal();
-  state=normalizeState(result.state);
-  localStorage.setItem('finjose_v2',JSON.stringify(state));initMonths();render();
-  finSetReady(result.revision);
-  finSyncLastPull=Date.now();
-  finSyncMsg('Dados da nuvem recebidos. Este aparelho está atualizado (revisão '+result.revision+').');
- }catch(error){finSyncMsg('Falha ao receber dados: '+error.message);}
- finally{if(button)button.disabled=false;}
-}
-function queueDevicePush(){
- if(!finSyncReady||finSyncConflict||!finSyncToken())return Promise.resolve();
- finSyncDirty=true;
- const snapshot=JSON.parse(JSON.stringify(state));
- finSyncQueue=finSyncQueue.then(async()=>{
-  if(!finSyncReady||finSyncConflict)return;
-  finSyncBusy=true;
-  try{
-   const result=await finSyncApi({op:'push',state:snapshot,expected_revision:finSyncRevision},finSyncToken());
-   finSyncRevision=result.revision;finSyncDirty=false;finSyncLastPull=Date.now();
-   finSyncMsg('Alterações salvas e sincronizadas (revisão '+result.revision+').');
-  }catch(error){
-   if(error.status===409){finSyncConflict=true;finSyncMsg('Conflito de edição detectado. A sincronização foi pausada para evitar perda de dados. Escolha receber a nuvem ou publicar novamente a versão deste aparelho.');}
-   else finSyncMsg('Alterações salvas neste aparelho; falha ao enviar à nuvem: '+error.message);
-  }finally{finSyncBusy=false;}
- });
- return finSyncQueue;
-}
-async function finCreatePair(){
- const paired=finSyncToken();
- if(!paired&&!hasFinanceData()){finSyncMsg('Este navegador está sem dados. Gere o código em um aparelho já conectado e digite-o aqui embaixo.');return;}
- const button=document.getElementById('syncCreatePairBtn');button.disabled=true;
+function queueDevicePush(){if(!finSyncToken())return;finSyncPill('busy');clearTimeout(finSyncTimer);finSyncTimer=setTimeout(finSync,250);}
+async function finWaitSync(){for(let i=0;i<40&&finSyncBusy;i++)await new Promise(r=>setTimeout(r,250));return finSync();}
+async function finShowPair(){
+ const paired=finSyncToken(),box=document.getElementById('pairModal'),info=document.getElementById('pairInfo'),qr=document.getElementById('pairQr'),codeEl=document.getElementById('syncPairCode');
+ if(!paired&&!hasFinanceData()){finSyncMsg('Este navegador está sem dados. Abra o aplicativo no aparelho que mostra seus dados e toque em “Ligar outro aparelho” lá.');return;}
+ box.style.display='flex';qr.innerHTML='';codeEl.textContent='';info.textContent='Preparando…';
  try{
   const output=await finSyncApi({op:'create_pair'},paired);
-  if(paired){
-   document.getElementById('syncPairCode').textContent=output.code;
-   document.getElementById('syncPairBox').style.display='block';
-   finSyncMsg('Código gerado para a sua conta atual. Digite-o no outro aparelho em até 10 minutos.');
-   return;
-  }
-  localStorage.setItem('finjose_sync_device_token',output.token);
-  document.getElementById('syncPairCode').textContent=output.code;
-  document.getElementById('syncPairBox').style.display='block';
-  finSyncReady=false;finSyncRevision=0;
-  await finPublishLocal();
-  finSyncMsg('Este PC foi preparado e os dados locais foram enviados. Código válido por 10 minutos: '+output.code);
- }catch(error){finSyncMsg('Erro ao preparar pareamento: '+error.message);}
+  if(!paired){localStorage.removeItem('finjose_sync_base');localStorage.setItem('finjose_sync_device_token',output.token);}
+  if(!await finWaitSync())throw new Error('não foi possível enviar seus dados');
+  const link=location.origin+location.pathname+'?v='+Date.now()+'#conectar='+output.code;
+  const image=qrcode(0,'M');image.addData(link);image.make();qr.innerHTML=image.createSvgTag({cellSize:6,margin:24,scalable:true});qr.dataset.link=link;
+  codeEl.textContent=output.code;
+  info.textContent='Abra a câmera do celular, aponte para este quadrado e toque no link que aparecer. Vale por 10 minutos.';
+ }catch(error){info.textContent='Não deu certo: '+error.message+'. Feche e tente de novo.';}
+}
+async function finJoinPair(code){
+ const input=document.getElementById('syncPairInput'),button=document.getElementById('syncJoinPairBtn');button.disabled=true;
+ try{
+  const output=await finSyncApi({op:'join_pair',code:String(code||input.value).trim().toUpperCase()});
+  finBackupLocal();localStorage.removeItem('finjose_sync_base');localStorage.setItem('finjose_sync_device_token',output.token);
+  const ok=await finWaitSync();
+  alert(ok?'Pronto! Este aparelho está ligado. O que você marcar aqui aparece no outro, e vice-versa.':'Aparelho ligado. Os dados aparecem assim que a conexão voltar.');
+ }catch(error){finSyncMsg('Não foi possível ligar: '+error.message);alert('Não foi possível ligar este aparelho: '+error.message+' Gere um novo QR Code e tente de novo.');}
  finally{button.disabled=false;}
 }
-async function finJoinPair(){
- const button=document.getElementById('syncJoinPairBtn');button.disabled=true;
- try{
-  const code=document.getElementById('syncPairInput').value.trim().toUpperCase();
-  const output=await finSyncApi({op:'join_pair',code});
-  localStorage.setItem('finjose_sync_device_token',output.token);
-  finSyncReady=false;finSyncConflict=false;
-  finSyncMsg('Aparelho conectado. Recebendo os dados da nuvem…');
-  await finPullCloud();
- }catch(error){finSyncMsg('Não foi possível conectar: '+error.message);}
- finally{button.disabled=false;}
-}
-document.getElementById('syncPublishLocalBtn').addEventListener('click',finPublishLocal);
-document.getElementById('syncPullCloudBtn').addEventListener('click',finPullCloud);
-document.getElementById('syncCreatePairBtn').addEventListener('click',finCreatePair);
-document.getElementById('syncJoinPairBtn').addEventListener('click',finJoinPair);
-async function finAutoConnect(){
- const token=finSyncToken();
- if(!token){finSyncMsg('Este aparelho ainda não está pareado. O pareamento é necessário apenas uma vez.');return;}
- try{
-  finSyncMsg('Conectando e verificando a sincronização automática…');
-  const initial=await finSyncApi({op:'pull'},token);
-  if(initial.is_primary&&hasFinanceData()){
-   // O primeiro dispositivo pareado é a fonte principal: publica seu estado local na inicialização.
-   await finPublishLocal();
-  }else if(initial.state){
-   await finPullCloud();
-  }else{
-   finSyncMsg('Aguardando a primeira publicação do computador principal…');
-  }
- }catch(error){finSyncMsg('Não foi possível conectar à nuvem: '+error.message+'. Os dados locais permanecem preservados.');}
-}
-finAutoConnect();
-setInterval(async()=>{
- if(!finSyncToken())return;
- if(!finSyncReady){await finAutoConnect();return;}
- if(finSyncBusy||finSyncConflict)return;
- try{
-  const data=await finSyncApi({op:'pull'},finSyncToken());
-  if(data.state&&Number(data.revision)>finSyncRevision){
-   if(finSyncDirty){finSyncConflict=true;finSyncMsg('Há dados novos na nuvem e alterações locais pendentes. Sincronização pausada para evitar sobrescrita.');return;}
-   if(!Array.isArray(data.state.incomes)||!Array.isArray(data.state.expenses))return;
-   finBackupLocal();state=normalizeState(data.state);
-   localStorage.setItem('finjose_v2',JSON.stringify(state));render();finSyncRevision=Number(data.revision);finSyncLastPull=Date.now();
-   finSyncMsg('Atualização recebida automaticamente (revisão '+finSyncRevision+').');
-  }
- }catch(error){finSyncMsg('Sem conexão com a nuvem no momento. Os dados locais continuam preservados.');}
-},7000);
+document.getElementById('syncPill').onclick=()=>finSyncToken()?finSync():finShowPair();
+document.getElementById('syncNowBtn').onclick=()=>finSync();
+document.getElementById('syncCreatePairBtn').onclick=finShowPair;
+document.getElementById('syncJoinPairBtn').onclick=()=>finJoinPair();
+document.getElementById('pairClose').onclick=()=>{document.getElementById('pairModal').style.display='none';};
+(async()=>{
+ const match=location.hash.match(/^#conectar=([0-9A-Fa-f]{16})$/);
+ if(match){
+  history.replaceState(null,'',location.pathname+location.search);
+  if(confirm('Ligar este aparelho ao que está mostrando o QR Code?\n\nOs dados daqui serão trocados pelos dados de lá.')){await finJoinPair(match[1]);return;}
+ }
+ finSync();
+})();
+setInterval(()=>{if(!document.hidden)finSync();},7000);
+document.addEventListener('visibilitychange',()=>{if(finSyncToken())finSync();});
+window.addEventListener('online',()=>finSync());
+try{navigator.storage?.persist?.();}catch(e){}
 </script>
 </body></html>
