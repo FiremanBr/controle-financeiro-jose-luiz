@@ -22,7 +22,7 @@ async function fatLines(file,password){
 }
 function fatCard(text){
  const t=fatPlain(text),count=re=>(t.match(re)||[]).length;
- const score=[['SICREDI - 03',count(/sicredi/g)],['Inter - 07',count(/banco inter\b|bancointer|\binter\.co|cartao inter\b/g)],['Nubank',count(/nubank|nu pagamentos/g)],['Amazon (Bradesco) - 05',count(/bradescard|bradesco/g)],['Mercado Pago',count(/mercado ?pago instituicao|cartao (?:de credito )?mercado ?pago|mercadopago\.com/g)]].sort((a,b)=>b[1]-a[1]);
+ const score=[['SICREDI - 03',count(/sicredi/g)],['Inter - 07',count(/banco inter\b|bancointer|\binter\.co|cartao inter\b/g)],['Nubank',count(/nubank|nu pagamentos/g)],['Amazon (Bradesco) - 05',count(/bradescard|bradesco/g)],['BTG Pactual',count(/btg ?pactual|banco btg/g)],['Mercado Pago',count(/mercado ?pago instituicao|cartao (?:de credito )?mercado ?pago|mercadopago\.com/g)]].sort((a,b)=>b[1]-a[1]);
  return score[0][1]?score[0][0]:'';
 }
 function fatMonth(lines){
