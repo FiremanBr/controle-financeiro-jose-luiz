@@ -138,7 +138,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 <div id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pairTitle"><div class="pair-box"><h2 id="pairTitle">Ligar outro aparelho</h2><div id="pairInfo" role="status" style="margin-top:8px"></div><div id="pairQr"></div><div class="sub">Sem câmera? Digite este código no outro aparelho, em Backup:</div><div id="syncPairCode"></div><button id="pairClose" type="button" class="secondary">Fechar</button></div></div>
 <div class="app">
 <header><div class="logo">Controle Financeiro<br> José Luiz</div>
-<nav class="nav" aria-label="Seções"><button type="button" class="active" data-tab="month">Mês</button><button type="button" data-tab="cards">Cartões</button><button type="button" data-tab="installments">Parcelas</button><button type="button" data-tab="settings">Backup</button></nav>
+<nav class="nav" aria-label="Seções"><button type="button" class="active" data-tab="month">Mês</button><button type="button" data-tab="cards">Quartas</button><button type="button" data-tab="installments">Parcelas</button><button type="button" data-tab="settings">Backup</button></nav>
 <button id="syncPill" type="button" class="sync-pill off">📱 Ligar ao celular</button><button type="button" class="primary" data-add>+ Lançar</button></header>
 <div id="noDataNotice" class="notice" role="status" style="display:none"><h2>Este navegador está sem os seus dados</h2><p>Seus meses continuam salvos na nuvem e nos aparelhos já ligados. Para vê-los aqui, abra o aplicativo no aparelho que mostra seus dados, toque em Backup → Ligar outro aparelho e digite aqui o código que aparecer. Você também pode importar um backup ou começar do zero em “Lançar”.</p><div class="acts"><button id="noDataConnectBtn" type="button" class="primary">Conectar com código</button><button id="noDataImportBtn" type="button" class="secondary">Importar backup</button></div></div>
 
@@ -167,10 +167,9 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
  </div>
 </section>
 
-<section class="section page" id="cards"><h2>Cartões</h2><p class="sub">Ciclo do Sicredi até o dia 20</p>
+<section class="section page" id="cards"><h2>Programação para as quartas-feiras</h2><p class="sub">Ciclo do Sicredi até o dia 20</p>
  <div class="p"><div class="fields"><div class="field"><label for="cardSpentMetric">Já utilizado (R$)</label><input class="lg2" id="cardSpentMetric" type="text" inputmode="decimal"></div><div class="field"><label for="cardLimitMetric">Limite mensal definido (R$)</label><input class="lg2" id="cardLimitMetric" type="text" inputmode="decimal"></div><div class="field"><label for="cardJoasMetric">Cartão Joás (R$)</label><input class="lg2" id="cardJoasMetric" type="text" inputmode="decimal"></div><div><div class="metric-label">Disponível até a virada</div><div class="metric" id="cardAvailableMetric"></div></div></div><div class="tank"><i id="cardProgress"></i></div></div>
  <div class="p"><h2>Limite para as próximas quartas-feiras</h2><div id="wednesdayPlan"></div></div>
- <div class="p"><div class="ph"><h2>Faturas de <span id="cardsMonth"></span></h2></div><div class="pa"><button type="button" id="bulkCardBtn">⇄ Todos os status</button><button type="button" class="a-card" data-add="card">+ Cartão</button></div><div class="rows" id="cardExpenseRows"></div></div>
 </section>
 
 <section class="section page" id="installments"><div class="pagetop"><div><h2>Parcelas</h2><p class="sub">Compras parceladas no cartão</p></div><button type="button" class="primary" id="pdfBtn">Enviar PDF da fatura</button><input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hide"></div>
@@ -186,7 +185,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 </section>
 </main></div>
 
-<div class="tabbar" role="navigation" aria-label="Seções"><button type="button" class="active" data-tab="month">Mês</button><button type="button" data-tab="cards">Cartões</button><button type="button" class="plus" data-add aria-label="Lançar"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button type="button" data-tab="installments">Parcelas</button><button type="button" data-tab="settings">Backup</button></div>
+<div class="tabbar" role="navigation" aria-label="Seções"><button type="button" class="active" data-tab="month">Mês</button><button type="button" data-tab="cards">Quartas</button><button type="button" class="plus" data-add aria-label="Lançar"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button type="button" data-tab="installments">Parcelas</button><button type="button" data-tab="settings">Backup</button></div>
 
 <dialog id="itemDlg" aria-labelledby="itemTitle"><form class="dlg" id="itemForm" novalidate><h2 id="itemTitle"></h2>
  <div class="seg" id="itemKind" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="kind" value="expenses"><span>Despesa</span></label><label><input type="radio" name="kind" value="card"><span>Cartão</span></label><label><input type="radio" name="kind" value="incomes"><span>Receita</span></label></div>
@@ -386,7 +385,6 @@ function renderMonth(){
  fold('zeroIncomeBox','zeroIncomes',zeroInc,rows('incomes',zeroInc));$('zeroIncomeLabel').textContent=plural(zeroInc.length,'receita sem valor este mês','receitas sem valor este mês');
  $('bulkExpenseBtn').classList.toggle('hide',!fixedAll.length);$('bulkIncomeBtn').classList.toggle('hide',!v.incomes.length);$('closeFinanceMonthBtn').classList.toggle('hide',!v.current);const closedAt=((state.history||{})[v.key]||{}).closedAt;document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('hide',!hasLists(v.key)));$('closedNote').textContent=v.current?'':closedAt?'Mês fechado em '+closedAt.split('-').reverse().join('/'):'Mês encerrado';$('closedNote').classList.toggle('hide',v.current);
  const invoices=v.expenses.filter(isCardExpense);$('bulkInvoiceBtn').classList.toggle('hide',!invoices.length);const cardsLeft=sum(invoices.filter(x=>!isDone(x)));$('invoiceSub').textContent=invoices.length?`Total ${money(sum(invoices))}`+(cardsLeft?`, falta pagar ${money(cardsLeft)}`:''):'';$('invoiceRows').innerHTML=rows('expenses',[...invoices].sort((a,b)=>b.amount-a.amount))||'<div class="empty">Nenhum cartão lançado.</div>';
- const now=monthData(activeMonth());$('cardsMonth').textContent=monthOnly(now.key).toLowerCase();$('cardExpenseRows').innerHTML=now.expenses.filter(isCardExpense).map(x=>rowHTML('expenses',x,now)).join('')||'<div class="empty">Nenhuma fatura lançada.</div>';
  const [y,m]=activeMonth().split('-').map(Number);$('closeFinanceMonthBtn').textContent=`Fechar ${monthOnly(activeMonth()).toLowerCase()} e iniciar ${new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long'})}`;
  renderRule(v,valued);
 }
@@ -437,7 +435,7 @@ function renderCard(){
  $('cardTurn').textContent=`disponíveis até a virada, dia ${closing}`;$('cardUsed').textContent='Usado '+money(spent);$('cardLimit').textContent='Limite '+money(limit);$('cardJoas').textContent='+'+money(joas);
  const now=new Date();now.setHours(0,0,0,0);let close=new Date(now.getFullYear(),now.getMonth(),Math.min(closing,28));if(now.getDate()>closing)close=new Date(now.getFullYear(),now.getMonth()+1,Math.min(closing,28));
  const start=new Date(now);if(start.getDay()!==3)start.setDate(start.getDate()+((3-start.getDay()+7)%7));const wed=[];for(let d=new Date(start);d<=close;d.setDate(d.getDate()+7))wed.push(new Date(d));const each=wed.length?totalAvailable/wed.length:0;
- $('wednesdayPlan').innerHTML=wed.length?`<table><thead><tr><th>Quarta-feira</th><th>Limite sugerido</th><th>Acumulado</th></tr></thead><tbody>${wed.map((d,i)=>`<tr><td style="text-align:left">${d.toLocaleDateString('pt-BR')}</td><td class="amount">${money(each)}</td><td class="amount">${money(spent+reserved+each*(i+1))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Não há quartas-feiras restantes antes da virada. O ciclo recomeça após o fechamento.</div>';
+ $('wednesdayPlan').innerHTML=wed.length?`<table><thead><tr><th>Quarta-feira</th><th>Limite sugerido</th><th style="text-align:right;padding-right:0">Acumulado</th></tr></thead><tbody>${wed.map((d,i)=>`<tr><td style="text-align:left">${d.toLocaleDateString('pt-BR')}</td><td class="amount">${money(each)}</td><td class="amount">${money(spent+reserved+each*(i+1))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Não há quartas-feiras restantes antes da virada. O ciclo recomeça após o fechamento.</div>';
 }
 
 let selectedInstallmentMonth='',bank='SICREDI - 03';
@@ -544,7 +542,7 @@ function openBulk(kind,scope,key){bulkKind=kind;bulkKey=key||viewMonth;const inc
 $('bulkScope').onchange=bulkInfo;
 function bulkSet(done){const kind=bulkKind,key=bulkKey,before=bulkTargets().map(x=>[x.id,x.status]),next=kind==='incomes'?(done?'Recebido':'A receber'):(done?'Pago':'A pagar');bulkTargets().forEach(x=>x.status=next);$('bulkDlg').close();save();toast(`Tudo como “${next}”`,()=>{before.forEach(([id,s])=>{const x=findItem(kind,id,key);if(x)x.status=s});save()})}
 $('bulkOpen').onclick=()=>bulkSet(false);$('bulkDone').onclick=()=>bulkSet(true);
-$('bulkIncomeBtn').onclick=()=>openBulk('incomes');$('bulkExpenseBtn').onclick=()=>openBulk('expenses','fixed');$('bulkCardBtn').onclick=()=>openBulk('expenses','cards',activeMonth());$('bulkInvoiceBtn').onclick=()=>openBulk('expenses','cards');
+$('bulkIncomeBtn').onclick=()=>openBulk('incomes');$('bulkExpenseBtn').onclick=()=>openBulk('expenses','fixed');$('bulkInvoiceBtn').onclick=()=>openBulk('expenses','cards');
 
 let editingInst=null,shownParcel=1;
 function openInstallment(id){const x=id&&(state.installments||[]).find(i=>String(i.id)===String(id));editingInst=x?x.id:null;$('instTitle').textContent=x?'Editar parcelamento':'Novo parcelamento';$('instDesc').value=x?x.name:'';if(x&&![...$('instCard').options].some(o=>o.value===x.card))$('instCard').add(new Option(x.card||'',x.card||''));$('instCard').value=x?x.card||'':bank;if(!x&&$('instCard').selectedIndex<0)$('instCard').value='SICREDI - 03';$('instAmount').value=x?numberBR(x.amount):'';shownParcel=x?Math.max(1,Math.min(+x.total||1,parcelIn(x,activeMonth()))):1;$('instCurrent').value=shownParcel;$('instTotal').value=x?x.total:1;$('instError').textContent='';$('instRemove').classList.toggle('hide',!x);$('instDlg').showModal()}
