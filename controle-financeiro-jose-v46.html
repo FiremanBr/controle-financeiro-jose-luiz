@@ -93,7 +93,9 @@ details{margin-top:10px;border-radius:12px;background:var(--deep);padding:0 12px
 input[type=text],input[type=number],select,.in{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:600;min-width:0}.fields .metric{font-size:26px;font-weight:800;white-space:nowrap}.fields input.lg2{font-size:22px;font-weight:700}
 table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-weight:500;font-size:14px;padding:8px 8px 8px 0}td{padding:10px 8px 10px 0;border-top:1px solid var(--line)}.amount{font-weight:700;white-space:nowrap}
 td .secondary,td .danger{padding:8px 11px;font-size:14px;margin-left:4px}td:last-child{text-align:right;white-space:nowrap;padding-right:0}
-.month-buttons{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px}.month-buttons button{white-space:nowrap;flex:none}.month-buttons .active{background:var(--yellow);color:var(--ink);font-weight:700}
+.month-buttons{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px}.month-buttons{scrollbar-color:#3b6c7a transparent;scrollbar-width:thin}.month-buttons button{white-space:nowrap;flex:none}
+.pagetop{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.pagetop h2{font-size:34px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+#pdfDlg{width:min(680px,calc(100vw - 24px))}.pdfrow{display:grid;grid-template-columns:28px minmax(0,1fr) 116px 104px;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pdfrow input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}.pdfrow input:not([type=checkbox]){padding:9px 10px}.pdfrow.offr>:not(:first-child){opacity:.45}.pdfn{display:flex;align-items:center;gap:4px}.pdfn input{text-align:center;padding:9px 4px!important}.pdfrow small{grid-column:2/-1;margin-top:-4px;color:var(--muted);font-size:13px}.pdfrow small.new{color:var(--yellow)}.month-buttons .active{background:var(--yellow);color:var(--ink);font-weight:700}
 .purchase-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.purchase-amount{font-weight:700;white-space:nowrap}
 
 /* janelas */
@@ -119,7 +121,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
  .sw{margin:0 -18px;padding:0 18px;touch-action:pan-y}.sw .row{background:var(--pn);margin:0 -18px;padding-left:18px;padding-right:18px}.under{position:absolute;inset:0;background:var(--green);display:flex;align-items:center;gap:6px;padding-left:22px;font-weight:800}.under{visibility:hidden}.drag .under,.leave .under{visibility:visible}.under svg{width:22px}.drag .row{transition:none;background:var(--pn2)}
  details .sw{margin:0 -12px;padding:0 12px}details .sw .row{background:var(--deep);margin:0 -12px;padding-left:12px;padding-right:12px}.sw .row.done{background:#174A4B}
  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(74px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 6px 0}.tabbar button[data-tab]{width:68px;height:44px;padding:0;font-size:14px;font-weight:600;color:var(--muted)}.tabbar button.active{color:var(--text);font-weight:750}.tabbar .plus{width:60px;height:60px;border-radius:50%;background:var(--yellow);color:var(--ink);margin-top:-30px;display:grid;place-items:center}.plus svg{width:26px}
- #toast{bottom:calc(90px + env(safe-area-inset-bottom))}#toast:not(.on){transform:translate(-50%,220px)}.page>h2{font-size:28px}dialog{margin-bottom:12px}
+ #toast{bottom:calc(90px + env(safe-area-inset-bottom))}#toast:not(.on){transform:translate(-50%,220px)}.page>h2{font-size:28px}dialog{margin-bottom:12px}.pagetop h2{font-size:28px}.pagetop .primary{width:100%}.pdfrow{grid-template-columns:28px minmax(0,1fr) 104px}.pdfrow .pdfname{grid-column:2/-1}.pdfrow .pdfn{grid-column:2}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -162,7 +164,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
  <div class="p"><div class="ph"><h2>Faturas de <span id="cardsMonth"></span></h2></div><div class="pa"><button type="button" id="bulkCardBtn">⇄ Todos os status</button><button type="button" class="a-card" data-add="card">+ Cartão</button></div><div class="rows" id="cardExpenseRows"></div></div>
 </section>
 
-<section class="section page" id="installments"><h2>Parcelas</h2><p class="sub">Compras parceladas no cartão</p>
+<section class="section page" id="installments"><div class="pagetop"><div><h2>Parcelas</h2><p class="sub">Compras parceladas no cartão</p></div><button type="button" class="primary" id="pdfBtn">Enviar PDF da fatura</button><input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hide"></div>
  <div class="p"><div class="fields"><div><div class="metric-label">Parcelas ativas</div><div class="metric" id="instCount"></div></div><div><div class="metric-label">Compromisso mensal</div><div class="metric" id="instMonthly"></div></div><div><div class="metric-label">Saldo estimado</div><div class="metric" id="instRemaining"></div></div></div></div>
  <div class="p"><h2>O que vem por mês</h2><div id="installmentMonthButtons" class="month-buttons" style="margin-top:12px"></div><div id="installmentMonthDetails"></div></div>
  <div class="p"><div class="ph"><h2>Compras</h2><button type="button" id="addInstBtn">+ Parcelamento</button></div><table><thead><tr><th>Compra</th><th>Parcela</th><th>Valor</th><th></th></tr></thead><tbody id="installmentRows"></tbody></table><div id="emptyInstallments" class="empty">Nenhuma parcela cadastrada.</div></div>
@@ -188,6 +190,10 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 <dialog id="bulkDlg" aria-labelledby="bulkTitle"><div class="dlg"><h2 id="bulkTitle">Todos os status</h2><div class="seg hide" id="bulkScope" role="radiogroup" aria-label="Quais"><label><input type="radio" name="scope" value="all"><span>Todas</span></label><label><input type="radio" name="scope" value="fixed"><span>Contas fixas</span></label><label><input type="radio" name="scope" value="cards"><span>Cartões</span></label></div><p class="sub" id="bulkInfo"></p><div class="stack"><button type="button" class="primary" id="bulkOpen"></button><button type="button" class="secondary" id="bulkDone"></button><button type="button" class="secondary" data-close>Cancelar</button></div></div></dialog>
 
 <dialog id="instDlg" aria-labelledby="instTitle"><form class="dlg" id="installmentForm" novalidate><h2 id="instTitle"></h2><div class="field"><label for="instDesc">Compra</label><input id="instDesc" type="text"></div><div class="two"><div class="field"><label for="instCard">Cartão</label><select id="instCard"><option>SICREDI - 03</option><option>Inter - 07</option><option>Nubank</option><option>Amazon (Bradesco) - 05</option><option>Mercado Pago</option></select></div><div class="field"><label for="instAmount">Valor mensal (R$)</label><input id="instAmount" type="text" inputmode="decimal"></div></div><div class="two" style="grid-template-columns:1fr 1fr"><div class="field"><label for="instCurrent">Parcela atual</label><input id="instCurrent" type="number" min="1"></div><div class="field"><label for="instTotal">Total de parcelas</label><input id="instTotal" type="number" min="1"></div></div><div class="neg" id="instError" role="alert"></div><div class="dacts"><button type="button" class="danger" id="instRemove">Remover</button><button type="submit" class="primary">Salvar</button></div><button type="button" class="secondary" data-close>Cancelar</button></form></dialog>
+<dialog id="pdfDlg" aria-labelledby="pdfTitle"><form class="dlg" id="pdfForm" novalidate><h2 id="pdfTitle">Fatura em PDF</h2><p class="sub" id="pdfInfo" role="status"></p>
+ <div class="field hide" id="pdfPassBox"><label for="pdfPass">Senha do PDF</label><input class="in" id="pdfPass" type="password" autocomplete="off"></div>
+ <div id="pdfReview" class="hide"><div class="two" style="grid-template-columns:1fr 1fr"><div class="field"><label for="pdfCard">Cartão</label><select id="pdfCard"></select></div><div class="field"><label for="pdfMonth">Fatura que vence em</label><select id="pdfMonth"></select></div></div><div id="pdfRows" style="margin-top:14px"></div><div id="pdfGone"></div></div>
+ <div class="neg" id="pdfError" role="alert"></div><div class="dacts"><button type="button" class="secondary" data-close>Cancelar</button><button type="submit" class="primary" id="pdfOk"></button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"><span></span><button type="button">Desfazer</button></div>
 
 <script>
@@ -422,18 +428,21 @@ function renderCard(){
 }
 
 let selectedInstallmentMonth=0;
+// Cada compra guarda o número da parcela (current) e o mês da fatura em que ela caiu (ref). As cadastradas antes disso valem para a fatura de novembro de 2026.
+const monthIndex=k=>{const [y,m]=k.split('-').map(Number);return y*12+m-1},monthFromIndex=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
+const parcelIn=(x,key)=>(+x.current||0)+monthIndex(key)-monthIndex(x.ref||'2026-11');
+const inMonth=(x,key)=>{const n=parcelIn(x,key);return n>=1&&n<=(+x.total||0)};
 function renderInstallments(){
- const all=state.installments||[],remaining=x=>Math.max(0,(+x.total||0)-(+x.current||0)),open=all.filter(x=>remaining(x)>0);
- $('instCount').textContent=open.length;$('instMonthly').textContent=money(sum(open));$('instRemaining').textContent=money(open.reduce((s,x)=>s+(+x.amount||0)*remaining(x),0));
- $('installmentRows').innerHTML=all.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.current)}/${esc(x.total)}</td><td class="amount">${money(x.amount)}</td><td><button type="button" class="secondary" data-inst="${esc(x.id)}" aria-label="Editar ${esc(x.name)}">Editar</button></td></tr>`).join('');
+ const all=state.installments||[],now=activeMonth(),left=x=>Math.max(0,Math.min(+x.total||0,(+x.total||0)-parcelIn(x,now)+1)),open=all.filter(x=>left(x)>0);
+ $('instCount').textContent=open.length;$('instMonthly').textContent=money(sum(open.filter(x=>inMonth(x,now))));$('instRemaining').textContent=money(open.reduce((s,x)=>s+(+x.amount||0)*left(x),0));
+ $('installmentRows').innerHTML=[...open,...all.filter(x=>!left(x))].map(x=>`<tr><td>${esc(x.name)}</td><td>${left(x)?Math.max(1,parcelIn(x,now))+'/'+esc(x.total):'<span class="pos">Quitada</span>'}</td><td class="amount">${money(x.amount)}</td><td><button type="button" class="secondary" data-inst="${esc(x.id)}" aria-label="Editar ${esc(x.name)}">Editar</button></td></tr>`).join('');
  $('emptyInstallments').classList.toggle('hide',all.length>0);
- const maxMonths=Math.max(0,...open.map(remaining)),buttons=$('installmentMonthButtons'),details=$('installmentMonthDetails');
+ const maxMonths=Math.max(0,...open.map(x=>(+x.total||0)-parcelIn(x,now)+1)),buttons=$('installmentMonthButtons'),details=$('installmentMonthDetails');
  if(!maxMonths){buttons.innerHTML='';details.innerHTML='<div class="sub">Não há parcelas futuras cadastradas.</div>';return}
- selectedInstallmentMonth=Math.min(selectedInstallmentMonth,maxMonths-1);const idx=selectedInstallmentMonth;
- const names=Array.from({length:maxMonths},(_,i)=>cap(new Date(2026,11+i,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})));
- buttons.innerHTML=names.map((n,i)=>`<button type="button" class="secondary${i===idx?' active':''}" data-imonth="${i}">${esc(n)}</button>`).join('');
- const purchases=open.filter(x=>remaining(x)>idx);
- details.innerHTML=`<div class="purchase-row" style="border:0"><h3>${esc(names[idx])}</h3><div class="purchase-amount">${money(sum(purchases))}</div></div>`+purchases.map(x=>`<div class="purchase-row"><div>${esc(x.name)} <span class="sub">(${Math.min((+x.current||0)+idx+1,+x.total||0)}/${esc(x.total)})</span></div><div class="purchase-amount">${money(x.amount)}</div></div>`).join('');
+ selectedInstallmentMonth=Math.min(selectedInstallmentMonth,maxMonths-1);const idx=selectedInstallmentMonth,keys=Array.from({length:maxMonths},(_,i)=>monthFromIndex(monthIndex(now)+i)),key=keys[idx];
+ buttons.innerHTML=keys.map((k,i)=>`<button type="button" class="secondary${i===idx?' active':''}" data-imonth="${i}">${esc(monthLabel(k))}</button>`).join('');
+ const purchases=open.filter(x=>inMonth(x,key));
+ details.innerHTML=`<div class="purchase-row" style="border:0"><h3>${esc(monthLabel(key))}</h3><div class="purchase-amount">${money(sum(purchases))}</div></div>`+purchases.map(x=>`<div class="purchase-row"><div>${esc(x.name)} <span class="sub">(${parcelIn(x,key)}/${esc(x.total)})</span></div><div class="purchase-amount">${money(x.amount)}</div></div>`).join('');
 }
 $('installmentMonthButtons').onclick=e=>{const b=e.target.closest('[data-imonth]');if(!b)return;const left=$('installmentMonthButtons').scrollLeft;selectedInstallmentMonth=+b.dataset.imonth;renderInstallments();$('installmentMonthButtons').scrollLeft=left};
 function render(){$('noDataNotice').style.display=hasFinanceData()?'none':'block';initMonths();renderMonth();renderChart();renderCard();renderInstallments()}
@@ -511,12 +520,62 @@ function bulkSet(done){const kind=bulkKind,key=bulkKey,before=bulkTargets().map(
 $('bulkOpen').onclick=()=>bulkSet(false);$('bulkDone').onclick=()=>bulkSet(true);
 $('bulkIncomeBtn').onclick=()=>openBulk('incomes');$('bulkExpenseBtn').onclick=()=>openBulk('expenses','fixed');$('bulkCardBtn').onclick=()=>openBulk('expenses','cards',activeMonth());$('bulkInvoiceBtn').onclick=()=>openBulk('expenses','cards');
 
-let editingInst=null;
-function openInstallment(id){const x=id&&(state.installments||[]).find(i=>String(i.id)===String(id));editingInst=x?x.id:null;$('instTitle').textContent=x?'Editar parcelamento':'Novo parcelamento';$('instDesc').value=x?x.name:'';if(x&&![...$('instCard').options].some(o=>o.value===x.card))$('instCard').add(new Option(x.card||'',x.card||''));$('instCard').value=x?x.card||'':'SICREDI - 03';$('instAmount').value=x?numberBR(x.amount):'';$('instCurrent').value=x?x.current:1;$('instTotal').value=x?x.total:1;$('instError').textContent='';$('instRemove').classList.toggle('hide',!x);$('instDlg').showModal()}
+let editingInst=null,shownParcel=1;
+function openInstallment(id){const x=id&&(state.installments||[]).find(i=>String(i.id)===String(id));editingInst=x?x.id:null;$('instTitle').textContent=x?'Editar parcelamento':'Novo parcelamento';$('instDesc').value=x?x.name:'';if(x&&![...$('instCard').options].some(o=>o.value===x.card))$('instCard').add(new Option(x.card||'',x.card||''));$('instCard').value=x?x.card||'':'SICREDI - 03';$('instAmount').value=x?numberBR(x.amount):'';shownParcel=x?Math.max(1,Math.min(+x.total||1,parcelIn(x,activeMonth()))):1;$('instCurrent').value=shownParcel;$('instTotal').value=x?x.total:1;$('instError').textContent='';$('instRemove').classList.toggle('hide',!x);$('instDlg').showModal()}
 $('addInstBtn').onclick=()=>openInstallment();
 $('installmentForm').onsubmit=e=>{e.preventDefault();const name=$('instDesc').value.trim(),amount=parseBR($('instAmount').value||'x'),current=+$('instCurrent').value,total=+$('instTotal').value,error=!name?'Escreva o nome da compra.':!(amount>0)?'Confira o valor mensal.':!(Number.isInteger(current)&&Number.isInteger(total)&&current>=1&&total>=1)?'Confira os números das parcelas.':current>total?'A parcela atual não pode ser maior que o total.':'';if(error){$('instError').textContent=error;return}
- const data={name,card:$('instCard').value,amount:Math.round(amount*100)/100,current,total};let x=editingInst!=null&&state.installments.find(i=>i.id===editingInst);if(x)Object.assign(x,data);else state.installments.push({id:crypto.randomUUID(),...data});$('instDlg').close();save();toast('Parcelamento salvo')};
+ const data={name,card:$('instCard').value,amount:Math.round(amount*100)/100,total};let x=editingInst!=null&&state.installments.find(i=>i.id===editingInst);if(!x||current!==shownParcel)Object.assign(data,{current,ref:activeMonth()});if(x)Object.assign(x,data);else state.installments.push({id:crypto.randomUUID(),...data});$('instDlg').close();save();toast('Parcelamento salvo')};
 $('instRemove').onclick=()=>{const index=state.installments.findIndex(i=>i.id===editingInst),x=state.installments[index];$('instDlg').close();if(!x)return;state.installments.splice(index,1);save();toast(`${x.name} removido`,()=>{state.installments.splice(index,0,x);save()})};
+
+/* ---------- fatura em PDF ---------- */
+let pdfFile=null,pdfItems=[],pdfGone=[],pdfStep='';
+$('pdfBtn').onclick=()=>$('pdfFile').click();
+$('pdfFile').onchange=e=>{pdfFile=e.target.files[0]||null;e.target.value='';if(!pdfFile)return;$('pdfPass').value='';$('pdfDlg').showModal();readPdf()};
+$('pdfDlg').addEventListener('close',()=>{if($('pdfDlg').open)return;pdfFile=null;$('pdfPass').value=''});
+function pdfShow(step,info,error){pdfStep=step;$('pdfInfo').textContent=info;$('pdfError').textContent=error||'';$('pdfPassBox').classList.toggle('hide',step!=='pass');$('pdfReview').classList.toggle('hide',step!=='review');const ok=$('pdfOk');ok.classList.toggle('hide',step==='busy');ok.textContent=({pass:'Abrir PDF',review:'Atualizar parcelas'})[step]||'Escolher outro PDF'}
+async function readPdf(){
+ const file=pdfFile,password=$('pdfPass').value;pdfShow('busy','Lendo a fatura…');
+ try{
+  const r=await lerFatura(file,password);if(file!==pdfFile)return;$('pdfPass').value='';
+  if(!r.items.length){pdfShow('none','',r.empty?'Este PDF é uma imagem, sem texto para ler. Baixe a fatura pelo aplicativo ou site do banco e tente de novo.':'Não encontrei compras parceladas neste PDF. Confira se é a fatura completa, com a lista de compras. Nada foi alterado.');return}
+  const cards=[...new Set([...[...$('instCard').options].map(o=>o.value),...(state.installments||[]).map(x=>x.card).filter(Boolean)])];
+  $('pdfCard').innerHTML=(r.card?'':'<option value="">Escolha o cartão</option>')+cards.map(c=>`<option>${esc(c)}</option>`).join('');$('pdfCard').value=r.card;
+  const now=monthIndex(activeMonth()),at=monthIndex(r.month||activeMonth()),list=[];for(let i=Math.min(now-3,at);i<=Math.max(now+2,at);i++)list.push(monthFromIndex(i));
+  $('pdfMonth').innerHTML=list.map(k=>`<option value="${k}">${esc(monthLabel(k))}</option>`).join('');$('pdfMonth').value=r.month||activeMonth();
+  pdfItems=r.items;pdfMatch();pdfShow('review','');pdfTotal(r.month?'':' Não achei o vencimento no PDF: confira o mês.');
+ }catch(err){
+  if(file!==pdfFile)return;
+  if(err&&err.name==='PasswordException'){pdfShow('pass','Esta fatura é protegida. Digite a senha que o banco informa no e-mail. Ela é usada só para abrir o PDF e não fica guardada.',password?'Senha incorreta. Tente de novo.':'');$('pdfPass').focus();$('pdfPass').select()}
+  else pdfShow('none','',err&&err.name==='InvalidPDFException'?'Este arquivo não é um PDF válido.':'Não consegui ler este arquivo. Confira a conexão e tente de novo.');
+ }
+}
+// Liga cada compra da fatura à que já está cadastrada, para manter o nome escolhido e não duplicar.
+function pdfMatch(){
+ const card=$('pdfCard').value,ref=$('pdfMonth').value,pool=(state.installments||[]).filter(x=>x.card===card&&inMonth(x,ref));
+ const words=s=>fatPlain(s).split(/[^a-z0-9]+/).filter(w=>w.length>2),alike=(a,b)=>{const w=words(b);return words(a).some(x=>w.includes(x))},same=(a,b)=>Math.abs(a-b)<.011;
+ const tests=[(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref)&&alike(p.name,x.name),(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref),(p,x)=>same(p.amount,x.amount)&&alike(p.name,x.name),(p,x)=>p.current===parcelIn(x,ref)&&alike(p.name,x.name)&&Math.abs(p.amount-x.amount)<=x.amount*.1];
+ pdfItems.forEach(p=>{p.match=null;p.label??=p.name});
+ tests.forEach(test=>pdfItems.forEach(p=>{if(p.match)return;const i=pool.findIndex(x=>+x.total===p.total&&test(p,x));if(i>=0)p.match=pool.splice(i,1)[0].id}));
+ pdfItems.forEach(p=>{const x=p.match&&state.installments.find(i=>i.id===p.match);if(!p.typed)p.label=x?x.name:p.name});pdfGone=pool.map(x=>x.id);
+ $('pdfRows').innerHTML=pdfItems.map((p,i)=>`<div class="pdfrow${p.on?'':' offr'}" data-pi="${i}"><input type="checkbox" data-f="on" ${p.on?'checked':''} aria-label="Incluir ${esc(p.label)}"><input type="text" class="pdfname" data-f="label" value="${esc(p.label)}" aria-label="Compra"><div class="pdfn"><input type="text" inputmode="numeric" data-f="current" value="${p.current}" aria-label="Parcela">/<input type="text" inputmode="numeric" data-f="total" value="${p.total}" aria-label="Total de parcelas"></div><input type="text" inputmode="decimal" data-f="amount" value="${numberBR(p.amount)}" aria-label="Valor"><small class="${p.match?'':'new'}">${p.match?'Já cadastrada':'Compra nova'}${fatPlain(p.name)!==fatPlain(p.label)?', na fatura: '+esc(p.name):''}</small></div>`).join('');
+ $('pdfGone').innerHTML=pool.length?`<h3 style="margin-top:16px">Não apareceram nesta fatura</h3><p class="sub" style="margin:4px 0">Continuam cadastradas. Marque as que quer remover.</p>`+pool.map(x=>`<label class="chk"><input type="checkbox" data-gone="${esc(x.id)}"><span>${esc(x.name)} (${parcelIn(x,ref)}/${esc(x.total)}), ${money(x.amount)}</span></label>`).join(''):'';
+}
+function pdfTotal(extra){const on=pdfItems.filter(p=>p.on);$('pdfInfo').textContent=`${plural(on.length,'compra parcelada','compras parceladas')}, somando ${money(sum(on))} no mês. Confira e corrija o que precisar antes de atualizar.${extra||''}`}
+$('pdfCard').onchange=$('pdfMonth').onchange=()=>{pdfMatch();pdfTotal()};
+$('pdfRows').addEventListener('input',e=>{const row=e.target.closest('[data-pi]'),f=e.target.dataset.f;if(!row||!f)return;const p=pdfItems[+row.dataset.pi];if(f==='on'){p.on=e.target.checked;row.classList.toggle('offr',!p.on)}else if(f==='label'){p.label=e.target.value;p.typed=true}else p[f]=f==='amount'?parseBR(e.target.value||'x'):+e.target.value;pdfTotal()});
+$('pdfForm').onsubmit=e=>{e.preventDefault();
+ if(pdfStep==='pass'){if($('pdfPass').value)readPdf();return}
+ if(pdfStep==='none'){$('pdfDlg').close();$('pdfFile').click();return}
+ if(pdfStep!=='review')return;
+ const card=$('pdfCard').value,ref=$('pdfMonth').value,on=pdfItems.filter(p=>p.on),gone=new Set([...document.querySelectorAll('[data-gone]:checked')].map(c=>c.dataset.gone));
+ if(!card){$('pdfError').textContent='Escolha o cartão desta fatura.';$('pdfCard').focus();return}
+ const bad=on.find(p=>!p.label.trim()||!(p.amount>0)||!Number.isInteger(p.current)||!Number.isInteger(p.total)||p.current<1||p.total<p.current);if(bad){$('pdfError').textContent=`Confira o nome, a parcela e o valor de “${bad.label||bad.name}”.`;return}
+ if(!on.length&&!gone.size){$('pdfError').textContent='Marque pelo menos uma compra.';return}
+ const before=structuredClone(state.installments||[]);state.installments=before.filter(x=>!gone.has(String(x.id))).map(x=>({...x}));let added=0;
+ on.forEach(p=>{const data={name:p.label.trim(),card,amount:Math.round(p.amount*100)/100,current:p.current,total:p.total,ref},x=p.match&&state.installments.find(i=>i.id===p.match);if(x)Object.assign(x,data);else{state.installments.push({id:crypto.randomUUID(),...data});added++}});
+ selectedInstallmentMonth=Math.max(0,monthIndex(ref)-monthIndex(activeMonth()));$('pdfDlg').close();save();
+ toast(`Parcelas atualizadas${added?`, ${plural(added,'nova','novas')}`:''}`,()=>{state.installments=before;save()});
+};
 
 /* ---------- saldo, cartão e navegação ---------- */
 function saveAccountBalance(){const input=$('accountBalanceInput'),raw=input.value.trim(),amount=raw?parseBR(raw):0;if(!Number.isFinite(amount)){toast('Confira o saldo. Exemplo: 500,00');input.value=numberBR(state.accountBalance);return}state.accountBalance=Math.round(amount*100)/100;input.value=numberBR(state.accountBalance);save()}
@@ -531,7 +590,7 @@ function closeFinanceMonth(){
  state.history[active]={income,expenses,balance:income-expenses,closedAt:today(),incomeItems:structuredClone(state.incomes),expenseItems:structuredClone(state.expenses)};
  state.incomes=state.incomes.map(x=>({...x,id:crypto.randomUUID(),status:'A receber'}));
  state.expenses=state.expenses.map(x=>({...x,id:crypto.randomUUID(),status:'A pagar'}));
- state.month=next;state.lastClosedMonth=active;save();scrollTo(0,0);
+ state.month=next;state.lastClosedMonth=active;selectedInstallmentMonth=0;save();scrollTo(0,0);
  toast(`${cap(name)} fechado`,()=>{state=JSON.parse(before);save()});
 }
 $('closeFinanceMonthBtn').addEventListener('click',closeFinanceMonth);
@@ -547,6 +606,7 @@ let renderedDay=today();setInterval(()=>{if(today()===renderedDay)return;rendere
 render();document.fonts?.ready.then(()=>render());
 </script>
 <script src="qrcode.js"></script>
+<script src="fatura.js"></script>
 <script>
 /* Sincronização automática entre aparelhos.
    Cada aparelho guarda a última versão que recebeu da nuvem (base). Ao sincronizar, compara base, aparelho e nuvem
