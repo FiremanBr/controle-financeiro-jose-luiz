@@ -69,4 +69,4 @@ function fatParse(lines){
  // O quadro "próximas faturas" repete a mesma compra com a parcela seguinte: fica só a desta fatura.
  return items.filter(x=>!(x.future&&items.some(y=>!y.future&&y.total===x.total&&Math.abs(y.amount-x.amount)<.011&&x.current>y.current)));
 }
-async function lerFatura(file,password){const lines=await fatLines(file,password);return {card:fatCard(lines.join('\n')),month:fatMonth(lines),items:fatParse(lines),empty:lines.join('').length<40}}
+async function lerFatura(file,password){const lines=await fatLines(file,password),card=fatCard(lines.join('\n')),items=fatParse(lines);if(card==='SICREDI - 03')items.forEach(x=>{x.name=sicrediName(x.name)});return {card,month:fatMonth(lines),items,empty:lines.join('').length<40}}
