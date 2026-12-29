@@ -40,6 +40,11 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 
 .pend{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:100%;text-align:left;margin-top:10px;padding:13px 16px;border-radius:14px;background:#3B3A26;border-left:4px solid var(--yellow);font-weight:600}.pend:hover{background:#47452B}.pend b{color:var(--yellow)}.pend span:last-child{margin-left:auto;font-weight:700}
 
+/* topo fixo ao rolar: bloco inteiro no computador, faixa resumida no celular e em telas baixas */
+.mini{display:none}
+@media(min-width:820px) and (min-height:640px){header{position:sticky;top:0;z-index:31;background:var(--bg)}.montop{position:sticky;top:var(--hh,82px);z-index:30;background:var(--bg);padding:1px 0 12px;margin-bottom:-2px}.montop.stuck{box-shadow:0 14px 14px -12px #04141a}}
+@media(max-width:819px),(max-height:639px){.mini{position:fixed;top:0;left:0;right:0;z-index:35;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 12px;align-items:center;padding:calc(9px + env(safe-area-inset-top)) 18px 9px;background:var(--pn2);box-shadow:0 6px 14px #04141a99;visibility:hidden;transform:translateY(-110%);transition:transform .2s,visibility .2s}.mini.on{visibility:visible;transform:none}.mini b{font-size:15px;font-weight:800}.mini span{color:var(--muted);font-size:12px;min-width:0;text-align:right;white-space:nowrap}.mini i{display:block;font-style:normal;font-weight:800;font-size:clamp(12.5px,3.7vw,16px);font-stretch:88%}}
+
 /* linha do mês */
 .rule{position:relative;margin-top:22px;border-radius:16px;background:var(--pn);padding:16px 12px 12px}
 .plot{position:relative}.days{display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:end}
@@ -139,7 +144,8 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 
 <main>
 <section class="section active" id="month">
- <div class="msel"><button type="button" id="prevMonth" aria-label="Mês anterior">‹</button><h1 id="monthName"></h1><button type="button" id="nextMonth" aria-label="Próximo mês">›</button><button id="closeFinanceMonthBtn" type="button" class="secondary">Fechar mês e iniciar próximo</button><span class="closed" id="closedNote"></span></div>
+ <div class="mini" id="mini" aria-hidden="true"><b id="miniMonth"></b><span>A receber<i class="pos" id="miniIn"></i></span><span>Despesas<i class="neg" id="miniOut"></i></span><span>Disponível<i id="miniAvail"></i></span></div>
+ <div class="montop" id="montop"><div class="msel"><button type="button" id="prevMonth" aria-label="Mês anterior">‹</button><h1 id="monthName"></h1><button type="button" id="nextMonth" aria-label="Próximo mês">›</button><button id="closeFinanceMonthBtn" type="button" class="secondary">Fechar mês e iniciar próximo</button><span class="closed" id="closedNote"></span></div>
  <div class="tiles" id="tiles">
   <div class="t" id="boxReceivable"><span>Receitas a receber</span><b id="tReceivable" class="pos"></b></div>
   <div class="t" id="boxFixed"><span>Despesas fixas</span><b id="tFixed" class="neg"></b></div>
@@ -150,7 +156,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
   <div class="t" id="boxCount"><span id="paidCount"></span><div class="segs" id="segs" aria-hidden="true"></div></div>
   <div class="t" id="boxForecast"><span id="forecastLabel"></span><b id="tForecast"></b></div>
   <div class="t acc" id="boxAccount"><label for="accountBalanceInput">Saldo em conta</label><div class="accin">R$ <input id="accountBalanceInput" type="text" inputmode="decimal" autocomplete="off"></div><span>Saldo disponível</span><b id="tAvail"></b><small>conta + receitas − despesas</small></div>
- </div>
+ </div></div>
  <div id="pending"></div>
  <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div>
  <div class="grid">
@@ -360,6 +366,7 @@ function renderMonth(){
   return list.length?`<button type="button" class="pend" ${k===v.key?(day<99?`data-focus="${day}"`:''):`data-month="${k}"`}><span>${monthOnly(k)} ainda tem ${plural(list.length,'conta','contas')} por pagar: <b>${money(total)}</b></span><span>${!(account>0)?`Precisa ter ${money(total)} em conta`:rest>=0?`Com ${money(account)} em conta, sobram ${money(rest)}`:`Com ${money(account)} em conta, faltam ${money(-rest)}`}</span></button>`:''}).join('');
  [['tForecast',forecast],['tAvail',avail]].forEach(([id,n])=>{$(id).classList.toggle('neg',n<0);$(id).classList.toggle('pos',n>=0)});
  $('paidCount').textContent=`${paid.length} de ${valued.length} pagas`;
+ $('miniMonth').textContent=monthOnly(v.key).slice(0,3)+v.key.slice(2,4);$('miniIn').textContent=signed(v.income-(known?received:v.income));$('miniOut').textContent=signed(v.outgo);$('miniAvail').textContent=signed(avail);$('miniAvail').className=avail<0?'neg':'pos';
  const segs=$('segs'),count=Math.min(valued.length,40);if(segs.children.length!==count)segs.innerHTML='<i></i>'.repeat(count);
  [...segs.children].forEach((el,n)=>el.classList.toggle('f',n<Math.round(paid.length/Math.max(1,valued.length)*count)));
  $('cardNow').classList.toggle('hide',!v.current);const accountInput=$('accountBalanceInput');if(document.activeElement!==accountInput)accountInput.value=numberBR(state.accountBalance);
@@ -601,7 +608,9 @@ function saveAccountBalance(){const input=$('accountBalanceInput'),raw=input.val
 $('accountBalanceInput').addEventListener('change',saveAccountBalance);$('accountBalanceInput').addEventListener('focus',e=>e.target.select());$('accountBalanceInput').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 const CARD={cardSpentMetric:'spent',cardLimitMetric:'limit',cardJoasMetric:'joas'};
 Object.entries(CARD).forEach(([id,key])=>{const input=$(id);input.addEventListener('change',()=>{const v=input.value.trim()?parseBR(input.value):0;if(!Number.isFinite(v)){toast('Confira o valor. Exemplo: 4.900,00');input.value=numberBR((state.card||{})[key]);return}state.card={...state.card,[key]:Math.max(0,Math.round(v*100)/100)};input.value=numberBR(state.card[key]);save()});input.addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()})});
-function showTab(id){document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));scrollTo(0,0);render()}
+function stickTop(){const top=$('montop'),on=$('month').classList.contains('active'),head=document.querySelector('header');document.documentElement.style.setProperty('--hh',head.offsetHeight+'px');$('mini').classList.toggle('on',on&&top.getBoundingClientRect().bottom<60);top.classList.toggle('stuck',on&&scrollY>8)}
+addEventListener('scroll',stickTop,{passive:true});addEventListener('resize',stickTop);
+function showTab(id){document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));scrollTo(0,0);render();stickTop()}
 function closeFinanceMonth(){
  const active=activeMonth(),next=nextMonthKey(active),name=monthOnly(active).toLowerCase(),nextName=monthLabel(next).toLowerCase(),open=state.expenses.filter(x=>+x.amount>0&&!isDone(x));
  if(!confirm(`Fechar ${name} e iniciar ${nextName}?`+(active>monthNow()?`\n\nAtenção: ${name} ainda nem começou.`:'')+(open.length?`\n\n${open.length===1?'1 conta ainda está':open.length+' contas ainda estão'} como “A pagar” em ${name}.`:'')+`\n\nOs valores de ${name} ficam guardados. As mesmas receitas e despesas passam para ${nextName}, todas em aberto.`))return;
@@ -622,7 +631,7 @@ $('clearData').onclick=()=>{if(confirm('Apagar todas as previsões e ajustes sal
 let resizeTimer,lastWidth=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastWidth)return;lastWidth=innerWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(render,120)});
 // Se o aplicativo ficar aberto na virada do dia, atualiza vencimentos e guarda o mês que passou.
 let renderedDay=today();setInterval(()=>{if(today()===renderedDay)return;renderedDay=today();const before=state.month;normalizeState(state);if(before!==state.month)save();else render()},60000);
-render();document.fonts?.ready.then(()=>render());
+render();stickTop();document.fonts?.ready.then(()=>{render();stickTop()});
 </script>
 <script src="qrcode.js"></script>
 <script src="fatura.js?v=3"></script>
