@@ -103,6 +103,7 @@ td .secondary,td .danger{padding:8px 11px;font-size:14px;margin-left:4px}td:last
 .pagetop{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.pagetop h2{font-size:34px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
 #pdfDlg{width:min(680px,calc(100vw - 24px))}.pdfrow{display:grid;grid-template-columns:28px minmax(0,1fr) 116px 104px;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pdfrow input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}.pdfrow input:not([type=checkbox]){padding:9px 10px}.pdfrow.offr>:not(:first-child){opacity:.45}.pdfn{display:flex;align-items:center;gap:4px}.pdfn input{text-align:center;padding:9px 4px!important}.pdfrow small{grid-column:2/-1;margin-top:-4px;color:var(--muted);font-size:13px}.pdfrow small.new{color:var(--yellow)}
 .purchase-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.banks{display:flex;gap:8px;margin-top:16px}.banks button{flex:1 1 0;min-width:0;padding:11px 8px;border-radius:14px;background:var(--pn);font-weight:700;font-size:15.5px;white-space:nowrap;text-align:center}.banks small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}.banks button:hover{background:var(--pn2)}.banks .active,.banks .active:hover{background:var(--text);color:#0B2730}.banks .active small{color:#3B5A63}.banks .every:not(.active){box-shadow:inset 0 0 0 2px var(--line)}
+.find{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.find input{flex:1 1 220px;width:auto}.who{display:flex;flex-wrap:wrap;gap:8px}.who button{padding:0 18px;min-height:46px;border-radius:12px;background:var(--pn);font-weight:700}.who button:hover{background:var(--pn2)}.who .active,.who .active:hover{background:var(--yellow);color:#2A2205}.who .clear{background:none;color:var(--muted);text-decoration:underline;padding:0 8px}
 .month-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 8px;padding:14px 16px;border-radius:12px;background:#3B3A26;border-left:4px solid var(--yellow)}.month-total h3{font-size:18px}.month-total span{color:var(--muted);font-size:14px}.month-total b{color:var(--yellow);font-size:26px;font-weight:800;white-space:nowrap}.month-total+.purchase-row{border-top:0}
 #paidInstBox{background:#174A4B;box-shadow:inset 4px 0 0 var(--gl);padding:0 14px 0 16px;margin-top:14px}#paidInstBox summary{color:#8FF2CE;font-weight:700}#paidInstBox summary small{display:block;font-weight:500;font-size:13.5px}#paidInstBox summary b{color:#8FF2CE;font-size:21px;font-weight:800;white-space:nowrap}#paidInstBox button.purchase-row:hover{background:#1E5A55}#paidInstBox .sub,#paidInstBox small{color:#8CC9B8}
 .purchase-row b{font-weight:600}.purchase-row small{display:block;color:var(--muted);font-size:13px}button.purchase-row{width:100%;text-align:left;align-items:center}button.purchase-row:hover{background:var(--pn2)}.purchase-amount{font-weight:700;white-space:nowrap}
@@ -179,6 +180,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 </section>
 
 <section class="section page" id="installments"><div class="pagetop"><div><h2>Parcelas</h2><p class="sub">Compras parceladas no cartão</p></div><button type="button" class="primary" id="pdfBtn">Enviar PDF da fatura</button><input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hide"></div>
+ <div class="find" role="search"><input id="instFind" type="text" autocomplete="off" enterkeyhint="search" placeholder="Buscar em todas as faturas" aria-label="Buscar compra em todas as faturas"><div id="instWho" class="who" role="group" aria-label="De quem é a compra"></div></div>
  <div id="bankTabs" class="banks" role="group" aria-label="Banco"></div>
  <div class="p"><div class="fields"><div><div class="metric-label" id="instCountLabel">Parcelas ativas</div><div class="metric" id="instCount"></div></div><div><div class="metric-label" id="instMonthlyLabel">Compromisso mensal</div><div class="metric" id="instMonthly"></div></div></div></div>
  <div class="p"><div class="ph"><h2>O que vem por mês</h2><button type="button" id="addInstBtn">+ Parcelamento</button></div><p class="sub">Toque em uma compra para editar ou remover</p><div id="installmentMonthButtons" class="month-buttons" style="margin-top:12px"></div><div id="installmentMonthDetails"></div><details id="paidInstBox"><summary><span id="paidInstLabel"></span><b id="paidInstSum"></b></summary><div id="paidInstRows"></div></details></div>
@@ -474,7 +476,23 @@ function bankList(){const known=BANKS.map(b=>b[0]),extra=[...new Set((state.inst
 // O valor guardado ("Inter - 07") continua sendo a chave da compra; na tela aparece só o nome do banco.
 const cardLabel=c=>(BANKS.find(b=>b[0]===c)||[])[1]||String(c||'').replace(/\s*-\s*\d{1,2}\s*$/,'');
 const ofBank=(x,b)=>b==='*'||x.card===b;
-function renderBanks(key){$('bankTabs').innerHTML=bankList().map(([id,name])=>`<button type="button" data-bank="${esc(id)}" class="${id===bank?'active':''}${id==='*'?' every':''}"${id===bank?' aria-current="true"':''}>${esc(name)}<small>${money(sum((state.installments||[]).filter(x=>ofBank(x,id)&&inMonth(x,key))))}</small></button>`).join('')}
+// Busca em todas as faturas. O nome depois do último " - " diz de quem é a compra ("Celular - Joás") e vira botão.
+let instQuery='',instOwner='',bankBefore='';
+const findPlain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const ownerOf=x=>{const m=String(x.name||'').match(/\s[-–—]\s*(\p{L}{2,20})\s*$/u);return m?m[1]:''};
+const finding=()=>!!(findPlain(instQuery)||instOwner);
+const hit=x=>(!instOwner||findPlain(ownerOf(x))===instOwner)&&findPlain(x.name).includes(findPlain(instQuery));
+function setFind(query,owner){const was=finding();instQuery=query;instOwner=owner;if(finding()&&!was){bankBefore=bank;bank='*'}else if(!finding()&&was)bank=bankBefore||bank;renderInstallments()}
+function renderFind(){
+ const owners=new Map();(state.installments||[]).forEach(x=>{const o=ownerOf(x),k=findPlain(o);if(o&&!owners.has(k))owners.set(k,o)});
+ if(instOwner&&!owners.has(instOwner))owners.set(instOwner,instOwner);
+ const el=$('instFind');if(document.activeElement!==el)el.value=instQuery;
+ $('instWho').innerHTML=[...owners].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>`<button type="button" data-who="${esc(k)}" class="${k===instOwner?'active':''}" aria-pressed="${k===instOwner}">${esc(o)}</button>`).join('')+(finding()?'<button type="button" class="clear" data-who="">Limpar</button>':'');
+}
+$('instFind').addEventListener('input',e=>setFind(e.target.value,instOwner));
+$('instFind').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('instWho').onclick=e=>{const b=e.target.closest('[data-who]');if(!b)return;const k=b.dataset.who;if(k)setFind(instQuery,k===instOwner?'':k);else{$('instFind').value='';setFind('','')}};
+function renderBanks(key){$('bankTabs').innerHTML=bankList().map(([id,name])=>`<button type="button" data-bank="${esc(id)}" class="${id===bank?'active':''}${id==='*'?' every':''}"${id===bank?' aria-current="true"':''}>${esc(name)}<small>${money(sum((state.installments||[]).filter(x=>ofBank(x,id)&&hit(x)&&inMonth(x,key))))}</small></button>`).join('')}
 $('bankTabs').onclick=e=>{const b=e.target.closest('[data-bank]');if(!b)return;bank=b.dataset.bank;renderInstallments();$('bankTabs').querySelector('.active')?.focus({preventScroll:true})};
 // Cada compra guarda o número da parcela (current) e o mês da fatura em que ela caiu (ref). As cadastradas antes disso valem para a fatura de novembro de 2026.
 const monthIndex=k=>{const [y,m]=k.split('-').map(Number);return y*12+m-1},monthFromIndex=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
@@ -482,12 +500,13 @@ const parcelIn=(x,key)=>(+x.current||0)+monthIndex(key)-monthIndex(x.ref||'2026-
 const inMonth=(x,key)=>{const n=parcelIn(x,key);return n>=1&&n<=(+x.total||0)};
 function renderInstallments(){
  if(!bankList().some(b=>b[0]===bank))bank='SICREDI - 03';
- const cardOrder=x=>{const i=bankList().findIndex(b=>b[0]===x.card);return i<0?99:i},all=(state.installments||[]).filter(x=>ofBank(x,bank)).sort((a,b)=>cardOrder(a)-cardOrder(b)),now=activeMonth(),left=x=>Math.max(0,Math.min(+x.total||0,(+x.total||0)-parcelIn(x,now)+1)),open=all.filter(x=>left(x)>0);
+ renderFind();
+ const cardOrder=x=>{const i=bankList().findIndex(b=>b[0]===x.card);return i<0?99:i},all=(state.installments||[]).filter(x=>ofBank(x,bank)&&hit(x)).sort((a,b)=>cardOrder(a)-cardOrder(b)),now=activeMonth(),left=x=>Math.max(0,Math.min(+x.total||0,(+x.total||0)-parcelIn(x,now)+1)),open=all.filter(x=>left(x)>0);
  // Os quadros de cima acompanham o mês escolhido.
  const showTop=(key,list)=>{const name=monthOnly(key).toLowerCase();$('instCountLabel').textContent=`Parcelas em ${name}`;$('instMonthlyLabel').textContent=`Compromisso de ${name}`;$('instCount').textContent=list.length;$('instMonthly').textContent=money(sum(list));};
  const line=(x,note)=>`<button type="button" class="purchase-row" data-inst="${esc(x.id)}" aria-label="Editar ${esc(x.name)}"><span><b>${esc(x.name)}</b> <span class="sub">(${note})</span>${bank==='*'?`<small>${esc(cardLabel(x.card))}</small>`:''}</span><span class="purchase-amount">${money(x.amount)}</span></button>`;
  const buttons=$('installmentMonthButtons'),details=$('installmentMonthDetails');
- if(!all.length){fold('paidInstBox','paidInstRows',[],'');buttons.innerHTML='';const at=selectedInstallmentMonth||now;showTop(at,[]);renderBanks(at);details.innerHTML=`<div class="empty">Nenhuma parcela ${bank==='*'?'':'do '+esc(bankList().find(b=>b[0]===bank)[1])+' '}cadastrada. Envie o PDF da fatura ou toque em “+ Parcelamento”.</div>`;return}
+ if(!all.length){fold('paidInstBox','paidInstRows',[],'');buttons.innerHTML='';const at=selectedInstallmentMonth||now;showTop(at,[]);renderBanks(at);details.innerHTML=finding()?`<div class="empty">Nenhuma compra encontrada${bank==='*'?'':' no '+esc(bankList().find(b=>b[0]===bank)[1])}.</div>`:`<div class="empty">Nenhuma parcela ${bank==='*'?'':'do '+esc(bankList().find(b=>b[0]===bank)[1])+' '}cadastrada. Envie o PDF da fatura ou toque em “+ Parcelamento”.</div>`;return}
  // Abas do ano inteiro do mês em andamento. Vai além de dezembro se houver parcela depois; antes de dezembro de 2026 não há registro.
  const at=monthIndex(now),first=Math.max(at-at%12,Math.min(at,monthIndex('2026-12'))),last=Math.max(at-at%12+11,first+11,...open.map(x=>at+(+x.total||0)-parcelIn(x,now))),keys=Array.from({length:last-first+1},(_,i)=>monthFromIndex(first+i));
  const key=keys.includes(selectedInstallmentMonth)?selectedInstallmentMonth:now,short=k=>monthOnly(k).slice(0,3)+k.slice(2,4);
@@ -590,7 +609,7 @@ let editingInst=null,shownParcel=1;
 function openInstallment(id){const x=id&&(state.installments||[]).find(i=>String(i.id)===String(id));editingInst=x?x.id:null;$('instTitle').textContent=x?'Editar parcelamento':'Novo parcelamento';$('instDesc').value=x?x.name:'';if(x&&![...$('instCard').options].some(o=>o.value===x.card))$('instCard').add(new Option(cardLabel(x.card),x.card||''));$('instCard').value=x?x.card||'':bank;if(!x&&$('instCard').selectedIndex<0)$('instCard').value='SICREDI - 03';$('instAmount').value=x?numberBR(x.amount):'';shownParcel=x?Math.max(1,Math.min(+x.total||1,parcelIn(x,activeMonth()))):1;$('instCurrent').value=shownParcel;$('instTotal').value=x?x.total:1;$('instError').textContent='';$('instRemove').classList.toggle('hide',!x);$('instDlg').showModal()}
 $('addInstBtn').onclick=()=>openInstallment();
 $('installmentForm').onsubmit=e=>{e.preventDefault();const name=$('instDesc').value.trim(),amount=parseBR($('instAmount').value||'x'),current=+$('instCurrent').value,total=+$('instTotal').value,error=!name?'Escreva o nome da compra.':!(amount>0)?'Confira o valor mensal.':!(Number.isInteger(current)&&Number.isInteger(total)&&current>=1&&total>=1)?'Confira os números das parcelas.':current>total?'A parcela atual não pode ser maior que o total.':'';if(error){$('instError').textContent=error;return}
- const data={name,card:$('instCard').value,amount:Math.round(amount*100)/100,total};let x=editingInst!=null&&state.installments.find(i=>i.id===editingInst);if(!x||current!==shownParcel)Object.assign(data,{current,ref:activeMonth()});if(x)Object.assign(x,data);else state.installments.push({id:crypto.randomUUID(),...data});if(bank!=='*')bank=data.card;$('instDlg').close();save();toast('Parcelamento salvo')};
+ const data={name,card:$('instCard').value,amount:Math.round(amount*100)/100,total};let x=editingInst!=null&&state.installments.find(i=>i.id===editingInst);if(!x||current!==shownParcel)Object.assign(data,{current,ref:activeMonth()});if(x)Object.assign(x,data);else{state.installments.push({id:crypto.randomUUID(),...data});if(finding()&&!hit(data)){instQuery=instOwner='';bank=data.card}}if(bank!=='*')bank=data.card;$('instDlg').close();save();toast('Parcelamento salvo')};
 $('instRemove').onclick=()=>{const index=state.installments.findIndex(i=>i.id===editingInst),x=state.installments[index];$('instDlg').close();if(!x)return;state.installments.splice(index,1);save();toast(`${x.name} removido`,()=>{state.installments.splice(index,0,x);save()})};
 
 /* ---------- fatura em PDF ---------- */
@@ -643,7 +662,7 @@ $('pdfForm').onsubmit=e=>{e.preventDefault();
  if(!on.length&&!gone.size){$('pdfError').textContent='Marque pelo menos uma compra.';return}
  const before=structuredClone(state.installments||[]);state.installments=before.filter(x=>!gone.has(String(x.id))).map(x=>({...x}));let added=0;
  on.forEach(p=>{const data={name:p.label.trim(),src:p.name,card,amount:Math.round(p.amount*100)/100,current:p.current,total:p.total,ref},x=p.match&&state.installments.find(i=>i.id===p.match);if(x)Object.assign(x,data);else{state.installments.push({id:crypto.randomUUID(),...data});added++}});
- selectedInstallmentMonth=ref;bank=card;$('pdfDlg').close();save();
+ selectedInstallmentMonth=ref;instQuery=instOwner='';bank=card;$('pdfDlg').close();save();
  toast(`Parcelas atualizadas${added?`, ${plural(added,'nova','novas')}`:''}`,()=>{state.installments=before;save()});
 };
 
