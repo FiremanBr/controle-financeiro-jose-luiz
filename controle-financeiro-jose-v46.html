@@ -360,7 +360,7 @@ $('nextMonth').onclick=()=>{const k=monthKeys(),i=k.indexOf(viewMonth);if(i<k.le
 function dueInfo(x,view){
  const due=dueDay(x),[y,m]=view.key.split('-').map(Number),last=new Date(y,m,0).getDate(),day=due?Math.min(due,last):null;
  const now=new Date(),diff=day?Math.round((Date.UTC(y,m-1,day)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/864e5):null,open=!isDone(x),late=open&&diff!=null&&diff<0;
- let text=isDone(x)?'Paga':!day?'Sem vencimento':late?`Venceu dia ${day}`:diff===0?'Vence hoje':`Vence dia ${day}`;
+ let text=isDone(x)?(day?`Paga, vence dia ${day}`:'Paga'):!day?'Sem vencimento':late?`Venceu dia ${day}`:diff===0?'Vence hoje':`Vence dia ${day}`;
  const rel=diff==null?'':diff===0?'vence hoje':diff===1?'amanhã':diff===-1?'venceu ontem':diff<0?`venceu há ${-diff} dias`:`em ${diff} dias`;
  return {day,late,open,text,rel};
 }
