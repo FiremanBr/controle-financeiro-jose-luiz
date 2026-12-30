@@ -72,6 +72,7 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 .tick:hover i{border-color:var(--gl)}.late .tick i{border-color:var(--rl)}.done .tick i{background:var(--gd);border-color:var(--gd);color:var(--gl)}.done .tick svg{opacity:1}
 .nm{flex:1;min-width:0;text-align:left;padding:2px 0}.nm b{display:block;font-weight:650;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm span{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.late .nm span{color:var(--rl);font-weight:600}
 .vl{font-weight:700;font-size:16px;white-space:nowrap;padding:6px 0}
+.nm .tv{color:var(--text);font-weight:600;font-stretch:86%;letter-spacing:.01em}.nm .tv.soon{color:var(--yellow)}.nm .tv.no{color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}.two.three{grid-template-columns:1fr 1fr}.two.three>:first-child{grid-column:1/-1}#turnHint{padding:11px 14px;border-radius:12px;background:var(--deep);font-size:15px}#turnHint:empty{display:none}
 .sw{position:relative;overflow:hidden;margin:0 -10px}.sw .row{padding-left:10px;padding-right:10px}
 /* marcado = verde; vencido = faixa vermelha; em aberto = neutro */
 .row.done{background:#174A4B;box-shadow:inset 4px 0 0 var(--gl)}.row.done .nm b,.row.done .vl{color:#8FF2CE}.row.done .nm span{color:#8CC9B8}.row.done .tick i{background:var(--green);border-color:var(--green);color:#fff}
@@ -195,7 +196,8 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
 <dialog id="itemDlg" aria-labelledby="itemTitle"><form class="dlg" id="itemForm" novalidate><h2 id="itemTitle"></h2>
  <div class="seg" id="itemKind" role="radiogroup" aria-label="Tipo"><label><input type="radio" name="kind" value="expenses"><span>Despesa</span></label><label><input type="radio" name="kind" value="card"><span>Cartão</span></label><label><input type="radio" name="kind" value="incomes"><span>Receita</span></label></div>
  <div class="field"><label for="itemName">Nome</label><input id="itemName" type="text" autocomplete="off"></div>
- <div class="two"><div class="field"><label for="itemAmount">Valor (R$)</label><input id="itemAmount" type="text" inputmode="decimal" placeholder="0,00"></div><div class="field" id="dueField"><label for="itemDue">Vence dia</label><input id="itemDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Sem dia"></div></div>
+ <div class="two" id="itemNums"><div class="field"><label for="itemAmount">Valor (R$)</label><input id="itemAmount" type="text" inputmode="decimal" placeholder="0,00"></div><div class="field" id="dueField"><label for="itemDue">Vence dia</label><input id="itemDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Sem dia"></div><div class="field hide" id="turnField"><label for="itemTurn">Vira dia</label><input id="itemTurn" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 20"></div></div>
+ <div id="turnHint" role="status"></div>
  <label class="chk"><input type="checkbox" id="itemDone"><span id="itemDoneLabel"></span></label>
  <div class="neg" id="itemError" role="alert"></div>
  <div class="dacts"><button type="button" class="danger" id="itemRemove">Remover</button><button type="submit" class="primary">Salvar</button></div><button type="button" class="secondary" data-close>Cancelar</button></form></dialog>
@@ -309,6 +311,28 @@ function dueDay(x){
  const tail=name.match(/-\s*(\d{1,2})\s*$/)||name.match(/\s{2,}(\d{1,2})\s*(?:\(|$)/);if(tail)days.push(+tail[1]);
  const valid=days.filter(d=>d>=1&&d<=31);return valid.length?Math.min(...valid):null;
 }
+// Dia da virada do cartão: campo próprio, texto no nome ("Vira 20") ou, no Sicredi, o dia já usado na aba Quartas.
+const isSicredi=x=>/^sicredi/i.test(String(x.name||'').trim());
+function turnDay(x){
+ if(x.turn!=null)return +x.turn||null;
+ const m=String(x.name||'').match(/\bvira(?:\s+dia)?\s*(\d{1,2})(?!\d)/i),d=m?+m[1]:isSicredi(x)?+(state.card||{}).closing||0:0;
+ return d>=1&&d<=31?d:null;
+}
+// Próxima virada a partir de hoje e vencimento da fatura em que cai uma compra feita agora.
+function turnInfo(turn,due){
+ const n=new Date(),now=new Date(n.getFullYear(),n.getMonth(),n.getDate()),at=(m,d)=>new Date(now.getFullYear(),m,Math.min(d,new Date(now.getFullYear(),m+1,0).getDate()));
+ let turns=at(now.getMonth(),turn);if(turns<now)turns=at(now.getMonth()+1,turn);
+ const months=(turns.getFullYear()-now.getFullYear())*12+turns.getMonth();let pay=null;
+ if(due){pay=at(months,due);if(pay<=turns)pay=at(months+1,due)}
+ return {days:Math.round((turns-now)/864e5),turns,pay};
+}
+const dayMonth=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const turnRel=n=>n===0?'hoje':n===1?'amanhã':`em ${n} dias`;
+function turnLine(x,view){
+ const turn=turnDay(x);if(!turn)return view.current?'<span class="tv no">Marcar dia da virada</span>':'';
+ if(!view.current)return `<span class="tv">Vira dia ${turn}</span>`;
+ const {days}=turnInfo(turn);return `<span class="tv${days<=5?' soon':''}">Vira dia ${turn}, ${turnRel(days)}</span>`;
+}
 function shortName(x){
  const s=String(x.name||'').replace(/\((?=[^)]*(?:pix|d[ée]bito|\d))[^)]*\)/gi,'').replace(/_\s*\d{1,2}(?!\d)/g,'').replace(/-\s*\d{1,2}\s*$/,'').replace(/\s{2,}\d{1,2}\s*$/,'').replace(/\s*_\s*/g,' ').replace(/\s+;/g,';').replace(/\s+/g,' ').trim();
  return s||String(x.name||'');
@@ -346,7 +370,7 @@ function rowHTML(kind,x,view){
  const done=isDone(x),name=shortName(x),info=kind==='incomes'?{late:false,text:done?'Recebido':'A receber'}:dueInfo(x,view),note=kind==='expenses'?payNote(x):'';
  const verb=kind==='incomes'?(done?'Voltar para a receber':'Marcar como recebido'):(done?'Voltar para a pagar':'Marcar como paga');
  const tick=`<button type="button" class="tick" data-tick aria-label="${verb}: ${esc(name)}"><i>${CHECK}</i></button>`;
- const label=`<b>${esc(name)}</b><span>${esc(info.text+(note&&!done?', '+note:''))}</span>`;
+ const label=`<b>${esc(name)}</b><span>${esc(info.text+(note&&!done?', '+note:''))}</span>${kind==='expenses'&&isCardExpense(x)?turnLine(x,view):''}`;
  const body=`<button type="button" class="nm" data-edit title="${esc(x.name)}">${label}</button>`;
  return `<div class="sw" data-kind="${kind}" data-key="${view.key}" data-id="${esc(x.id)}" data-day="${info.day||''}"><div class="under">${CHECK}${kind==='incomes'?'Recebido':'Paga'}</div><div class="row${done?' done':''}${info.late?' late':''}">${tick}${body}<div class="vl">${money(x.amount)}</div></div></div>`;
 }
@@ -500,7 +524,7 @@ document.addEventListener('click',e=>{
  if(swiped){swiped=false;e.preventDefault();return}
  const t=s=>e.target.closest(s);let el;
  if(el=t('[data-tick]')){const r=el.closest('[data-id]');toggleItem(r.dataset.kind,r.dataset.id,r,r.dataset.key)}
- else if(el=t('[data-edit]')){const r=el.closest('[data-id]');openItem(r.dataset.kind,r.dataset.id,r.dataset.key)}
+ else if(el=t('[data-edit]')){const r=el.closest('[data-id]');openItem(r.dataset.kind,r.dataset.id,r.dataset.key);if(t('.tv.no'))$('itemTurn').focus()}
  else if(el=t('[data-dot]')){const {dot,key}=el.dataset,keyboard=e.detail===0;toggleItem('expenses',dot,null,key);const id=CSS.escape(dot),row=document.querySelector(`#openBills [data-id="${id}"] .row,#paidBills [data-id="${id}"] .row,#invoiceRows [data-id="${id}"] .row`);if(row)row.classList.add('hit');if(keyboard)document.querySelector(`[data-dot="${id}"]`)?.focus({preventScroll:true})}
  else if(el=t('[data-focus]'))focusOn(el.dataset.focus);
  else if(el=t('[data-month]')){goMonth(el.dataset.month);if(matchMedia('(max-width:819px)').matches)scrollTo({top:0,behavior:'smooth'})}
@@ -521,11 +545,17 @@ document.addEventListener('pointerup',()=>endDrag(false));document.addEventListe
 let editing=null,addKey='';
 const hasLists=key=>key===activeMonth()||itemsOf('incomes',key).length+itemsOf('expenses',key).length>0;
 const kindNow=()=>$('itemForm').elements.kind.value;
-function itemLabels(){const k=kindNow();if(!editing)$('itemTitle').textContent=({incomes:'Nova receita',expenses:'Nova despesa',card:'Nova fatura de cartão'})[k]+' em '+monthOnly(addKey).toLowerCase();$('dueField').classList.toggle('hide',k==='incomes');$('itemDoneLabel').textContent=k==='incomes'?'Já recebi':'Já está paga'}
+function itemLabels(){const k=kindNow();if(!editing)$('itemTitle').textContent=({incomes:'Nova receita',expenses:'Nova despesa',card:'Nova fatura de cartão'})[k]+' em '+monthOnly(addKey).toLowerCase();$('dueField').classList.toggle('hide',k==='incomes');$('turnField').classList.toggle('hide',k!=='card');$('itemNums').classList.toggle('three',k==='card');turnHint();$('itemDoneLabel').textContent=k==='incomes'?'Já recebi':'Já está paga'}
 $('itemKind').onchange=itemLabels;
+const validDay=v=>Number.isInteger(+v)&&+v>=1&&+v<=31?+v:0;
+function turnHint(){
+ const turn=kindNow()==='card'?validDay($('itemTurn').value):0,t=turn&&turnInfo(turn,validDay($('itemDue').value));
+ $('turnHint').textContent=!t?'':t.days===0?'Vira hoje. Compras a partir de amanhã ficam para a fatura seguinte.':`Próxima virada: ${dayMonth(t.turns)}, ${turnRel(t.days)}.`+(t.pay?` Compra feita hoje vence em ${dayMonth(t.pay)}.`:'');
+}
+$('itemTurn').oninput=$('itemDue').oninput=turnHint;
 function openItem(kind,id,key){
  const x=id&&findItem(kind,id,key);if(id&&!x)return;editing=x?{kind,id,key}:null;addKey=key||activeMonth();if(x)$('itemTitle').textContent='Editar lançamento';$('itemKind').classList.toggle('hide',!!x);$('itemForm').elements.kind.value=x?(kind==='incomes'?'incomes':isCardExpense(x)?'card':'expenses'):kind;
- $('itemName').value=x?x.name:'';$('itemAmount').value=x?numberBR(x.amount):'';$('itemDue').value=x?dueDay(x)||'':'';$('itemDone').checked=!!x&&isDone(x);$('itemError').textContent='';$('itemRemove').classList.toggle('hide',!x);itemLabels();$('itemDlg').showModal();
+ $('itemName').value=x?x.name:'';$('itemAmount').value=x?numberBR(x.amount):'';$('itemDue').value=x?dueDay(x)||'':'';$('itemTurn').value=x&&kind==='expenses'&&isCardExpense(x)?turnDay(x)||'':'';$('itemDone').checked=!!x&&isDone(x);$('itemError').textContent='';$('itemRemove').classList.toggle('hide',!x);itemLabels();$('itemDlg').showModal();
  if(!x)$('itemName').focus();else if(matchMedia('(pointer:fine)').matches)$('itemAmount').select();
 }
 $('itemForm').onsubmit=e=>{e.preventDefault();
@@ -533,9 +563,13 @@ $('itemForm').onsubmit=e=>{e.preventDefault();
  if(!name){$('itemError').textContent='Escreva o nome do lançamento.';$('itemName').focus();return}
  if(!Number.isFinite(amount)||amount<0){$('itemError').textContent='Confira o valor. Exemplo: 130,50';$('itemAmount').focus();return}
  if(kind==='expenses'&&(dueRaw||$('itemDue').validity.badInput)&&!(Number.isInteger(due)&&due>=1&&due<=31)){$('itemError').textContent='O dia do vencimento vai de 1 a 31.';$('itemDue').focus();return}
+ const turnRaw=$('itemTurn').value.trim(),turn=turnRaw?+turnRaw:0;
+ if(k==='card'&&(turnRaw||$('itemTurn').validity.badInput)&&!validDay(turnRaw)){$('itemError').textContent='O dia da virada vai de 1 a 31.';$('itemTurn').focus();return}
  const x=editing?findItem(editing.kind,editing.id,editing.key):{id:crypto.randomUUID()};if(!x){$('itemDlg').close();toast('Esse lançamento foi removido em outro aparelho');return}
  if(k==='card')x.category='card';x.name=name;x.amount=Math.round(amount*100)/100;x.status=$('itemDone').checked?(kind==='incomes'?'Recebido':'Pago'):(kind==='incomes'?'A receber':'A pagar');
  if(kind==='expenses'&&(dueDay(x)||0)!==due)x.due=due;
+ // A virada é do cartão, não da fatura: vale também para o mês em andamento e, no Sicredi, para a aba Quartas.
+ if(k==='card'&&(turnDay(x)||0)!==turn){x.turn=turn;state.expenses.forEach(e=>{if(isCardExpense(e)&&shortName(e).toLowerCase()===shortName(x).toLowerCase())e.turn=turn});if(turn&&isSicredi(x))state.card={...state.card,closing:turn}}
  if(!editing)itemsOf(kind,hasLists(addKey)?addKey:activeMonth()).push(x);$('itemDlg').close();save();toast(editing?'Lançamento salvo':`${shortName(x)} lançado`);
 };
 $('itemRemove').onclick=()=>{if(!editing)return;const {kind,id,key}=editing,list=itemsOf(kind,key),index=list.findIndex(x=>String(x.id)===String(id)),x=list[index];$('itemDlg').close();if(!x)return;list.splice(index,1);save();toast(`${shortName(x)} removido`,()=>{if(!findItem(kind,id,key)){itemsOf(kind,key).splice(index,0,x);save()}})};
