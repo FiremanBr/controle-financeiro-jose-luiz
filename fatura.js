@@ -33,7 +33,7 @@ function fatMonth(lines){
 }
 const FAT_NOT=/vencimento|fechamento|melhor dia|saldo|limite|encargos|juros|\biof\b|\bcet\b|total|minimo|emissao|postagem|proxima fatura|periodo|rotativo|autentica/;
 function fatName(s){
- s=s.replace(/[•*·]{2,}\s*\d{0,4}/g,' ').replace(/\b\d{2}:\d{2}(?::\d{2})?\b/g,' ').replace(/\b(?:parcela|parc)\b\.?/gi,' ').replace(/R\$/g,' ').replace(/\*/g,' ').replace(/[(\[]\s*[)\]]?\s*$/,'').replace(/\s+/g,' ').replace(/^[\s\-–—.,:;|)]+|[\s\-–—.,:;|(]+$/g,'');
+ s=s.replace(/[•*·]{2,}\s*\d{0,4}/g,' ').replace(/\b\d{2}:\d{2}(?::\d{2})?\b/g,' ').replace(/\b(?:parcela|parc(?!\s+\p{L}))\b\.?/giu,' ').replace(/R\$/g,' ').replace(/\*/g,' ').replace(/[(\[]\s*[)\]]?\s*$/,'').replace(/\s+/g,' ').replace(/^[\s\-–—.,:;|)]+|[\s\-–—.,:;|(]+$/g,'');
  s=s.replace(/^(?:porto alegre|s[ãa]o paulo|canoas|viam[ãa]o|alvorada|gravata[íi]|cachoeirinha|novo hamburgo|s[ãa]o leopoldo|osasco|barueri|rio de janeiro|curitiba|florian[óo]polis|bras[íi]lia|belo horizonte)\s+(?=.*\p{L}{3})/iu,'');
  return s.toLowerCase().replace(/(^|[\s.\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).slice(0,60);
 }
@@ -69,4 +69,12 @@ function fatParse(lines){
  // O quadro "próximas faturas" repete a mesma compra com a parcela seguinte: fica só a desta fatura.
  return items.filter(x=>!(x.future&&items.some(y=>!y.future&&y.total===x.total&&Math.abs(y.amount-x.amount)<.011&&x.current>y.current)));
 }
-async function lerFatura(file,password){const lines=await fatLines(file,password),card=fatCard(lines.join('\n')),items=fatParse(lines);if(card==='SICREDI - 03')items.forEach(x=>{x.name=sicrediName(x.name)});return {card,month:fatMonth(lines),items,empty:lines.join('').length<40}}
+// O Inter mostra quanto cada compra vai custar na fatura seguinte (centavos podem mudar). Só vale se a soma bater com o total impresso.
+function fatNext(lines,items){
+ const from=lines.findIndex(l=>/^proxima fatura/.test(fatPlain(l))),to=lines.findIndex((l,i)=>i>from&&/saldo total de compras parceladas/.test(fatPlain(l)));if(from<0||to<0)return;
+ const val=s=>{const m=s.match(/R\$\s*(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})/);return m?+(m[1].replace(/\./g,'')+'.'+m[2]):NaN};
+ const next=lines.slice(from,to).join(' ').split(/\(Parcela\b/i).slice(1).map(val),total=val(lines[to]);
+ if(!next.length||!(Math.abs(next.reduce((a,b)=>a+b,0)-total)<.011))return;
+ [.011,.02].forEach((tol,i)=>items.forEach(x=>{if(x.next||x.future||x.current>=x.total)return;const at=next.findIndex(v=>Math.abs(v-x.amount)<=(i?x.amount*tol:tol));if(at>=0)x.next=next.splice(at,1)[0]}));
+}
+async function lerFatura(file,password){const lines=await fatLines(file,password),card=fatCard(lines.join('\n')),items=fatParse(lines);fatNext(lines,items);if(card==='SICREDI - 03')items.forEach(x=>{x.name=sicrediName(x.name)});return {card,month:fatMonth(lines),items,empty:lines.join('').length<40}}

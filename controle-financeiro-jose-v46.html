@@ -593,6 +593,8 @@ $('instRemove').onclick=()=>{const index=state.installments.findIndex(i=>i.id===
 
 /* ---------- fatura em PDF ---------- */
 let pdfFile=null,pdfItems=[],pdfGone=[],pdfStep='';
+// Fatura de um mês já encerrado: as compras avançam para a parcela do mês em andamento.
+const pdfShift=()=>Math.max(0,monthIndex(activeMonth())-monthIndex($('pdfMonth').value)),pdfRef=()=>monthFromIndex(monthIndex($('pdfMonth').value)+pdfShift()),pdfOn=()=>pdfItems.filter(p=>p.on&&!p.over);
 $('pdfBtn').onclick=()=>$('pdfFile').click();
 $('pdfFile').onchange=e=>{pdfFile=e.target.files[0]||null;e.target.value='';if(!pdfFile)return;$('pdfPass').value='';$('pdfDlg').showModal();readPdf()};
 $('pdfDlg').addEventListener('close',()=>{if($('pdfDlg').open)return;pdfFile=null;$('pdfPass').value=''});
@@ -606,7 +608,7 @@ async function readPdf(){
   $('pdfCard').innerHTML=(r.card?'':'<option value="">Escolha o cartão</option>')+cards.map(c=>`<option>${esc(c)}</option>`).join('');$('pdfCard').value=r.card;
   const now=monthIndex(activeMonth()),at=monthIndex(r.month||activeMonth()),list=[];for(let i=Math.min(now-3,at);i<=Math.max(now+2,at);i++)list.push(monthFromIndex(i));
   $('pdfMonth').innerHTML=list.map(k=>`<option value="${k}">${esc(monthLabel(k))}</option>`).join('');$('pdfMonth').value=r.month||activeMonth();
-  pdfItems=r.items;pdfMatch();pdfShow('review','');pdfTotal(r.month?'':' Não achei o vencimento no PDF: confira o mês.');
+  pdfItems=r.items.map(p=>({...p,base:p.current-(p.future?1:0),first:p.current,paid:p.amount}));pdfMatch();pdfShow('review','');pdfTotal(r.month?'':' Não achei o vencimento no PDF: confira o mês.');
  }catch(err){
   if(file!==pdfFile)return;
   if(err&&err.name==='PasswordException'){pdfShow('pass','Esta fatura é protegida. Digite a senha que o banco informa no e-mail. Ela é usada só para abrir o PDF e não fica guardada.',password?'Senha incorreta. Tente de novo.':'');$('pdfPass').focus();$('pdfPass').select()}
@@ -615,23 +617,24 @@ async function readPdf(){
 }
 // Liga cada compra da fatura à que já está cadastrada, para manter o nome escolhido e não duplicar.
 function pdfMatch(){
- const card=$('pdfCard').value,ref=$('pdfMonth').value,pool=(state.installments||[]).filter(x=>x.card===card&&inMonth(x,ref));
+ const card=$('pdfCard').value,ref=pdfRef(),shift=pdfShift(),pool=(state.installments||[]).filter(x=>x.card===card&&inMonth(x,ref));
  const words=s=>fatPlain(s).split(/[^a-z0-9]+/).filter(w=>w.length>2),alike=(a,b)=>{const w=words(b);return words(a).some(x=>w.includes(x))},same=(a,b)=>Math.abs(a-b)<.011;
  const tests=[(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref)&&alike(p.name,x.name),(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref),(p,x)=>same(p.amount,x.amount)&&alike(p.name,x.name),(p,x)=>p.current===parcelIn(x,ref)&&alike(p.name,x.name)&&Math.abs(p.amount-x.amount)<=x.amount*.1];
- pdfItems.forEach(p=>{p.match=null;p.label??=p.name});
- tests.forEach(test=>pdfItems.forEach(p=>{if(p.match)return;const i=pool.findIndex(x=>+x.total===p.total&&test(p,x));if(i>=0)p.match=pool.splice(i,1)[0].id}));
+ pdfItems.forEach(p=>{p.match=null;p.label??=p.name;p.current=shift?p.base+shift:p.first;p.over=shift>0&&p.current>p.total;if(!p.typedAmount)p.amount=shift&&p.next||p.paid});
+ tests.forEach(test=>pdfItems.forEach(p=>{if(p.match||p.over)return;const i=pool.findIndex(x=>+x.total===p.total&&test(p,x));if(i>=0)p.match=pool.splice(i,1)[0].id}));
  pdfItems.forEach(p=>{const x=p.match&&state.installments.find(i=>i.id===p.match);if(!p.typed)p.label=x?x.name:p.name});pdfGone=pool.map(x=>x.id);
- $('pdfRows').innerHTML=pdfItems.map((p,i)=>`<div class="pdfrow${p.on?'':' offr'}" data-pi="${i}"><input type="checkbox" data-f="on" ${p.on?'checked':''} aria-label="Incluir ${esc(p.label)}"><input type="text" class="pdfname" data-f="label" value="${esc(p.label)}" aria-label="Compra"><div class="pdfn"><input type="text" inputmode="numeric" data-f="current" value="${p.current}" aria-label="Parcela">/<input type="text" inputmode="numeric" data-f="total" value="${p.total}" aria-label="Total de parcelas"></div><input type="text" inputmode="decimal" data-f="amount" value="${numberBR(p.amount)}" aria-label="Valor"><small class="${p.match?'':'new'}">${p.match?'Já cadastrada':'Compra nova'}${fatPlain(p.name)!==fatPlain(p.label)?', na fatura: '+esc(p.name):''}</small></div>`).join('');
- $('pdfGone').innerHTML=pool.length?`<h3 style="margin-top:16px">Não apareceram nesta fatura</h3><p class="sub" style="margin:4px 0">Continuam cadastradas. Marque as que quer remover.</p>`+pool.map(x=>`<label class="chk"><input type="checkbox" data-gone="${esc(x.id)}"><span>${esc(x.name)} (${parcelIn(x,ref)}/${esc(x.total)}), ${money(x.amount)}</span></label>`).join(''):'';
+ $('pdfRows').innerHTML=pdfItems.map((p,i)=>p.over?'':`<div class="pdfrow${p.on?'':' offr'}" data-pi="${i}"><input type="checkbox" data-f="on" ${p.on?'checked':''} aria-label="Incluir ${esc(p.label)}"><input type="text" class="pdfname" data-f="label" value="${esc(p.label)}" aria-label="Compra"><div class="pdfn"><input type="text" inputmode="numeric" data-f="current" value="${p.current}" aria-label="Parcela">/<input type="text" inputmode="numeric" data-f="total" value="${p.total}" aria-label="Total de parcelas"></div><input type="text" inputmode="decimal" data-f="amount" value="${numberBR(p.amount)}" aria-label="Valor"><small class="${p.match?'':'new'}">${p.match?'Já cadastrada':'Compra nova'}${fatPlain(p.name)!==fatPlain(p.label)?', na fatura: '+esc(p.name):''}</small></div>`).join('');
+ $('pdfGone').innerHTML=pool.length?`<h3 style="margin-top:16px">Não apareceram nesta fatura</h3><p class="sub" style="margin:4px 0">${shift?'Podem ser compras feitas depois dela. ':''}Continuam cadastradas. Marque as que quer remover.</p>`+pool.map(x=>`<label class="chk"><input type="checkbox" data-gone="${esc(x.id)}"><span>${esc(x.name)} (${parcelIn(x,ref)}/${esc(x.total)}), ${money(x.amount)}</span></label>`).join(''):'';
+ const over=pdfItems.filter(p=>p.over);if(over.length)$('pdfGone').innerHTML+=`<h3 style="margin-top:16px">Já terminaram</h3><p class="sub" style="margin:4px 0">${over.map(p=>esc(p.label)).join(', ')}. Não entram em ${monthOnly(ref).toLowerCase()}.</p>`;
 }
-function pdfTotal(extra){const on=pdfItems.filter(p=>p.on);$('pdfInfo').textContent=`${plural(on.length,'compra parcelada','compras parceladas')}, somando ${money(sum(on))} no mês. Confira e corrija o que precisar antes de atualizar.${extra||''}`}
+function pdfTotal(extra){const on=pdfOn(),shift=pdfShift(),name=k=>monthOnly(k).toLowerCase(),to=name(pdfRef());$('pdfInfo').textContent=`${shift?`Esta é a fatura de ${name($('pdfMonth').value)}, mês já encerrado. Avancei cada compra para a parcela de ${to}. Compras feitas depois do fechamento dela não aparecem aqui. `:''}${plural(on.length,'compra parcelada','compras parceladas')}, somando ${money(sum(on))} em ${to}. Confira e corrija o que precisar antes de atualizar.${extra||''}`}
 $('pdfCard').onchange=$('pdfMonth').onchange=()=>{pdfMatch();pdfTotal()};
-$('pdfRows').addEventListener('input',e=>{const row=e.target.closest('[data-pi]'),f=e.target.dataset.f;if(!row||!f)return;const p=pdfItems[+row.dataset.pi];if(f==='on'){p.on=e.target.checked;row.classList.toggle('offr',!p.on)}else if(f==='label'){p.label=e.target.value;p.typed=true}else p[f]=f==='amount'?parseBR(e.target.value||'x'):+e.target.value;pdfTotal()});
+$('pdfRows').addEventListener('input',e=>{const row=e.target.closest('[data-pi]'),f=e.target.dataset.f;if(!row||!f)return;const p=pdfItems[+row.dataset.pi];if(f==='on'){p.on=e.target.checked;row.classList.toggle('offr',!p.on)}else if(f==='label'){p.label=e.target.value;p.typed=true}else{p[f]=f==='amount'?parseBR(e.target.value||'x'):+e.target.value;if(f==='amount')p.typedAmount=true;if(f==='current'){p.base=p.current-pdfShift();p.first=p.current-pdfShift()}}pdfTotal()});
 $('pdfForm').onsubmit=e=>{e.preventDefault();
  if(pdfStep==='pass'){if($('pdfPass').value)readPdf();return}
  if(pdfStep==='none'){$('pdfDlg').close();$('pdfFile').click();return}
  if(pdfStep!=='review')return;
- const card=$('pdfCard').value,ref=$('pdfMonth').value,on=pdfItems.filter(p=>p.on),gone=new Set([...document.querySelectorAll('[data-gone]:checked')].map(c=>c.dataset.gone));
+ const card=$('pdfCard').value,ref=pdfRef(),on=pdfOn(),gone=new Set([...document.querySelectorAll('[data-gone]:checked')].map(c=>c.dataset.gone));
  if(!card){$('pdfError').textContent='Escolha o cartão desta fatura.';$('pdfCard').focus();return}
  const bad=on.find(p=>!p.label.trim()||!(p.amount>0)||!Number.isInteger(p.current)||!Number.isInteger(p.total)||p.current<1||p.total<p.current);if(bad){$('pdfError').textContent=`Confira o nome, a parcela e o valor de “${bad.label||bad.name}”.`;return}
  if(!on.length&&!gone.size){$('pdfError').textContent='Marque pelo menos uma compra.';return}
@@ -672,7 +675,7 @@ let renderedDay=today();setInterval(()=>{if(today()===renderedDay)return;rendere
 render();stickTop();document.fonts?.ready.then(()=>{render();stickTop()});
 </script>
 <script src="qrcode.js"></script>
-<script src="fatura.js?v=3"></script>
+<script src="fatura.js?v=4"></script>
 <script>
 /* Sincronização automática entre aparelhos.
    Cada aparelho guarda a última versão que recebeu da nuvem (base). Ao sincronizar, compara base, aparelho e nuvem
