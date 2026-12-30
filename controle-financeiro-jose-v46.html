@@ -616,10 +616,11 @@ async function readPdf(){
  }
 }
 // Liga cada compra da fatura à que já está cadastrada, para manter o nome escolhido e não duplicar.
+// "src" guarda o nome que veio na fatura; sem ele, vale a mesma parcela com valor quase igual (o banco muda centavos entre as parcelas).
 function pdfMatch(){
  const card=$('pdfCard').value,ref=pdfRef(),shift=pdfShift(),pool=(state.installments||[]).filter(x=>x.card===card&&inMonth(x,ref));
- const words=s=>fatPlain(s).split(/[^a-z0-9]+/).filter(w=>w.length>2),alike=(a,b)=>{const w=words(b);return words(a).some(x=>w.includes(x))},same=(a,b)=>Math.abs(a-b)<.011;
- const tests=[(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref)&&alike(p.name,x.name),(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref),(p,x)=>same(p.amount,x.amount)&&alike(p.name,x.name),(p,x)=>p.current===parcelIn(x,ref)&&alike(p.name,x.name)&&Math.abs(p.amount-x.amount)<=x.amount*.1];
+ const words=s=>fatPlain(s).split(/[^a-z0-9]+/).filter(w=>w.length>2),alike=(a,x)=>{const w=words(x.name+' '+(x.src||''));return words(a).some(v=>w.includes(v))},same=(a,b)=>Math.abs(a-b)<.011;
+ const tests=[(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref)&&alike(p.name,x),(p,x)=>same(p.amount,x.amount)&&p.current===parcelIn(x,ref),(p,x)=>same(p.amount,x.amount)&&alike(p.name,x),(p,x)=>p.current===parcelIn(x,ref)&&alike(p.name,x)&&Math.abs(p.amount-x.amount)<=x.amount*.1,(p,x)=>p.current===parcelIn(x,ref)&&Math.abs(p.amount-x.amount)<=Math.max(.05,x.amount*.005)];
  pdfItems.forEach(p=>{p.match=null;p.label??=p.name;p.current=shift?p.base+shift:p.first;p.over=shift>0&&p.current>p.total;if(!p.typedAmount)p.amount=shift&&p.next||p.paid});
  tests.forEach(test=>pdfItems.forEach(p=>{if(p.match||p.over)return;const i=pool.findIndex(x=>+x.total===p.total&&test(p,x));if(i>=0)p.match=pool.splice(i,1)[0].id}));
  pdfItems.forEach(p=>{const x=p.match&&state.installments.find(i=>i.id===p.match);if(!p.typed)p.label=x?x.name:p.name});pdfGone=pool.map(x=>x.id);
@@ -639,7 +640,7 @@ $('pdfForm').onsubmit=e=>{e.preventDefault();
  const bad=on.find(p=>!p.label.trim()||!(p.amount>0)||!Number.isInteger(p.current)||!Number.isInteger(p.total)||p.current<1||p.total<p.current);if(bad){$('pdfError').textContent=`Confira o nome, a parcela e o valor de “${bad.label||bad.name}”.`;return}
  if(!on.length&&!gone.size){$('pdfError').textContent='Marque pelo menos uma compra.';return}
  const before=structuredClone(state.installments||[]);state.installments=before.filter(x=>!gone.has(String(x.id))).map(x=>({...x}));let added=0;
- on.forEach(p=>{const data={name:p.label.trim(),card,amount:Math.round(p.amount*100)/100,current:p.current,total:p.total,ref},x=p.match&&state.installments.find(i=>i.id===p.match);if(x)Object.assign(x,data);else{state.installments.push({id:crypto.randomUUID(),...data});added++}});
+ on.forEach(p=>{const data={name:p.label.trim(),src:p.name,card,amount:Math.round(p.amount*100)/100,current:p.current,total:p.total,ref},x=p.match&&state.installments.find(i=>i.id===p.match);if(x)Object.assign(x,data);else{state.installments.push({id:crypto.randomUUID(),...data});added++}});
  selectedInstallmentMonth=ref;bank=card;$('pdfDlg').close();save();
  toast(`Parcelas atualizadas${added?`, ${plural(added,'nova','novas')}`:''}`,()=>{state.installments=before;save()});
 };
