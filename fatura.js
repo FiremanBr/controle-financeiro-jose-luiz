@@ -57,6 +57,8 @@ function fatParse(lines){
  const MONEY=/([+\-−]?)(\s*)(?:R\$)?\s*([\-−]?)(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?!\d)\s*([\-−](?=\s|$))?/g,items=[];let future=false;
  lines.forEach((line,i)=>{
   if(/^\W*(compras parceladas\s*[-–]?\s*)?(proximas? faturas?|lancamentos futuros)/.test(fatPlain(line)))future=true;
+  // No Nubank o resumo "Próximas faturas" vem antes das compras desta fatura.
+  else if(/^transacoes de \d/.test(fatPlain(line)))future=false;
   let monies=[...line.matchAll(MONEY)];
   if(!monies.length){const next=lines[i+1]||'';if(!fatSegment(line)||fatSegment(next)||/^\d{1,2}[\/ ]/.test(next))return;const m=[...next.matchAll(MONEY)];if(!m.length)return;line+=' '+next;monies=[...line.matchAll(MONEY)]}
   let from=0,found=false;
