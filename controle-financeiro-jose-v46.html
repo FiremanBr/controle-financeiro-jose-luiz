@@ -166,7 +166,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
   <div class="t" id="boxPaid"><span>Pago</span><b id="tPaid" class="neg"></b></div>
   <div class="t" id="boxToPay"><span>Contas a pagar</span><b id="tToPay" class="neg"></b></div>
   <div class="t" id="boxCount"><span id="paidCount"></span><div class="segs" id="segs" aria-hidden="true"></div></div>
-  <div class="t acc" id="boxAccount"><label for="accountBalanceInput">Saldo em conta</label><div class="accin">R$ <input id="accountBalanceInput" type="text" inputmode="decimal" autocomplete="off"></div><span>Fechamento</span><b id="tAvail"></b><small>conta − contas a pagar</small></div>
+  <div class="t acc" id="boxAccount"><label for="accountBalanceInput">Saldo em conta</label><div class="accin">R$ <input id="accountBalanceInput" type="text" inputmode="decimal" autocomplete="off"></div><span>Fechamento</span><b id="tAvail"></b><small id="availHint"></small></div>
  </div></div>
  <div id="pending"></div>
  <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div>
@@ -276,7 +276,7 @@ function normalizeState(s){
  let active=skipClosed(s.month||current);
  if(active<current){
   const total=list=>list.reduce((sum,x)=>sum+(+x.amount||0),0),income=total(s.incomes),expenses=total(s.expenses);
-  if(income||expenses)s.history[active]={income,expenses,balance:income-expenses,incomeItems:structuredClone(s.incomes),expenseItems:structuredClone(s.expenses)};
+  if(income||expenses)s.history[active]={income,expenses,balance:income-expenses,closing:Math.round(((+s.accountBalance||0)-total(s.expenses.filter(x=>x.status!=='Pago')))*100)/100,incomeItems:structuredClone(s.incomes),expenseItems:structuredClone(s.expenses)};
   s.incomes.forEach(x=>{x.status='A receber'});s.expenses.forEach(x=>{x.status='A pagar'});
   active=skipClosed(current);
  }
@@ -356,7 +356,9 @@ const monthOnly=k=>{const [y,m]=k.split('-').map(Number);return cap(new Date(y,m
 function monthData(key){
  const current=key===activeMonth(),record=(state.history||{})[key]||{},incomes=itemsOf('incomes',key),expenses=itemsOf('expenses',key);
  const income=sum(incomes)||(current?0:+record.income||0),outgo=sum(expenses)||(current?0:+record.expenses||0),account=current?(+state.accountBalance||0):0;
- return {key,current,incomes,expenses,income,outgo,account,balance:income-outgo+account};
+ // Fechamento: saldo em conta menos o que falta pagar. Ao fechar o mês o valor fica guardado; meses antigos, sem ele, usam receitas − despesas.
+ const frozen=!current&&Number.isFinite(record.closing),balance=current?account-sum(expenses.filter(x=>+x.amount>0&&!isDone(x))):frozen?record.closing:income-outgo;
+ return {key,current,incomes,expenses,income,outgo,account,balance,frozen};
 }
 function monthKeys(){const now=activeMonth(),keys=Object.keys(state.history||{}).filter(k=>k<now);keys.push(now);return keys.sort().filter(k=>{if(k===now)return true;const m=monthData(k);return m.income>0||m.outgo>0})}
 function initMonths(){const active=activeMonth();if(active!==lastActive){if(viewMonth===lastActive)viewMonth=active;lastActive=active}if(!monthKeys().includes(viewMonth))viewMonth=active}
@@ -391,7 +393,7 @@ function renderMonth(){
  const valued=v.expenses.filter(x=>+x.amount>0),open=valued.filter(x=>!isDone(x)),paid=valued.filter(isDone);
  const known=v.incomes.length+v.expenses.length>0||v.current,show=(id,on)=>$('box'+id).classList.toggle('hide',!on),put=(id,value)=>{$('t'+id).textContent=signed(value)};
  const cards=valued.filter(isCardExpense),received=sum(v.incomes.filter(isDone)),forecast=v.income-v.outgo;
- ['Receivable','Fixed','Cards','Paid','ToPay','Count'].forEach(id=>show(id,known));const account=+state.accountBalance||0,toPay=sum(open),avail=account-toPay;$('tiles').classList.toggle('few',!known);
+ ['Receivable','Fixed','Cards','Paid','ToPay','Count'].forEach(id=>show(id,known));const account=+state.accountBalance||0,toPay=sum(open),avail=v.balance;$('availHint').textContent=v.current?'conta − contas a pagar':v.frozen?'valor ao fechar o mês':'receitas − despesas';$('tiles').classList.toggle('few',!known);
  $('boxReceived').querySelector('span').textContent=known?'Recebido':'Entrou';$('boxOut').querySelector('span').textContent=known?'Total despesas':'Saiu';
  put('Receivable',v.income-received);put('Fixed',sum(valued)-sum(cards));put('Cards',sum(cards));put('Out',v.outgo);put('Received',known?received:v.income);put('Paid',sum(paid));put('ToPay',toPay);
  put('Forecast',forecast);put('Avail',avail);
@@ -459,8 +461,9 @@ function renderRule(v,bills){
 function renderChart(){
  const list=monthKeys().map(monthData).filter(m=>m.income>0||m.outgo>0),top=Math.max(1,...list.map(m=>Math.max(m.income,m.outgo))),H=250,tight=list.length>4;$('chart').classList.toggle('tight',tight);
  $('chart').innerHTML=list.map(m=>{const [y,mm]=m.key.split('-').map(Number),label=cap(new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.',''))+(y!==new Date().getFullYear()?' '+String(y).slice(2):'');
-  return `<button type="button" class="mo${m.key===viewMonth?' cur':''}" data-month="${m.key}" title="Entrou ${money(m.income)}, saiu ${money(m.outgo)}" aria-label="${monthLabel(m.key)}: entrou ${money(m.income)}, saiu ${money(m.outgo)}, saldo ${signed(m.balance)}"><div class="net"><svg viewBox="0 0 10 10" class="${m.balance>=0?'up':'dn'}"><path d="M5 1l4 7H1z"/></svg>${m.balance>=0?'+':'−'}${tight?Math.round(Math.abs(m.balance)).toLocaleString('pt-BR'):numberBR(Math.abs(m.balance))}</div><div class="cols"><i class="e" style="height:${m.income/top*H}px"></i><i class="s" style="height:${m.outgo/top*H}px"></i></div><div class="mn">${label}</div></button>`}).join('')||'<div class="empty">Nenhum mês salvo neste navegador.</div>';
- const total=list.reduce((s,m)=>s+m.balance,0);$('chartFoot').innerHTML=list.length?`<span>Soma dos meses</span><b>${total>=0?'+':'−'}${money(Math.abs(total))}</b>`:'';
+  return `<button type="button" class="mo${m.key===viewMonth?' cur':''}" data-month="${m.key}" title="Entrou ${money(m.income)}, saiu ${money(m.outgo)}" aria-label="${monthLabel(m.key)}: entrou ${money(m.income)}, saiu ${money(m.outgo)}, fechamento ${signed(m.balance)}"><div class="net"><svg viewBox="0 0 10 10" class="${m.balance>=0?'up':'dn'}"><path d="M5 1l4 7H1z"/></svg>${m.balance>=0?'+':'−'}${tight?Math.round(Math.abs(m.balance)).toLocaleString('pt-BR'):numberBR(Math.abs(m.balance))}</div><div class="cols"><i class="e" style="height:${m.income/top*H}px"></i><i class="s" style="height:${m.outgo/top*H}px"></i></div><div class="mn">${label}</div></button>`}).join('')||'<div class="empty">Nenhum mês salvo neste navegador.</div>';
+ // O saldo em conta já acumula tudo, até Pix não lançado; somar os fechamentos contaria o mesmo dinheiro duas vezes.
+ const now=list.find(m=>m.current),total=now?now.balance:0;$('chartFoot').innerHTML=now?`<span>Fechamento de ${monthOnly(now.key).toLowerCase()}</span><b>${total>=0?'+':'−'}${money(Math.abs(total))}</b>`:'';
  const c=$('chart');if(!c.dataset.ready&&c.clientWidth){c.scrollLeft=c.scrollWidth;c.dataset.ready=1}
 }
 
@@ -683,7 +686,7 @@ function closeFinanceMonth(){
  const active=activeMonth(),next=nextMonthKey(active),name=monthOnly(active).toLowerCase(),nextName=monthLabel(next).toLowerCase(),open=state.expenses.filter(x=>+x.amount>0&&!isDone(x));
  if(!confirm(`Fechar ${name} e iniciar ${nextName}?`+(active>monthNow()?`\n\nAtenção: ${name} ainda nem começou.`:'')+(open.length?`\n\n${open.length===1?'1 conta ainda está':open.length+' contas ainda estão'} como “A pagar” em ${name}.`:'')+`\n\nOs valores de ${name} ficam guardados. As mesmas receitas e despesas passam para ${nextName}, todas em aberto.`))return;
  const before=JSON.stringify(state),income=sum(state.incomes),expenses=sum(state.expenses);
- state.history[active]={income,expenses,balance:income-expenses,closedAt:today(),incomeItems:structuredClone(state.incomes),expenseItems:structuredClone(state.expenses)};
+ state.history[active]={income,expenses,balance:income-expenses,closing:Math.round(((+state.accountBalance||0)-sum(open))*100)/100,closedAt:today(),incomeItems:structuredClone(state.incomes),expenseItems:structuredClone(state.expenses)};
  state.incomes=state.incomes.map(x=>({...x,id:crypto.randomUUID(),status:'A receber'}));
  state.expenses=state.expenses.map(x=>({...x,id:crypto.randomUUID(),status:'A pagar'}));
  state.month=next;state.lastClosedMonth=active;selectedInstallmentMonth='';save();scrollTo(0,0);
