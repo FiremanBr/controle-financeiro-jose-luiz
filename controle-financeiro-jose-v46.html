@@ -51,7 +51,7 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 .plot{position:relative}.days{display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:end}
 .day{text-align:center;position:relative}.st{display:flex;flex-direction:column;gap:4px;align-items:center;padding-bottom:8px}
 .b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:12px;font-weight:700}.b svg{width:18px}
-.bp{background:var(--gd);color:var(--gl)}.ba{border:3px solid var(--text)}.bv{background:var(--rl)}.b{position:relative;transition:transform .12s}.b:hover{transform:scale(1.15)}.bp:hover{background:#2B7A70}
+.bp{background:var(--gd);color:var(--gl)}.ba{border:3px solid var(--rl)}.bv{background:var(--rl)}.b{position:relative;transition:transform .12s}.b:hover{transform:scale(1.15)}.bp:hover{background:#2B7A70}
 .b[data-tip]:hover::after,.b[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);z-index:20;background:var(--text);color:#0B2730;font-size:13.5px;font-weight:650;line-height:1.35;white-space:pre;text-align:left;padding:8px 12px;border-radius:10px;pointer-events:none}.tl0[data-tip]::after{left:0!important;transform:none!important}.tr0[data-tip]::after{left:auto!important;right:0;transform:none!important}
 .st:hover{z-index:15;position:relative}
 .n{font-weight:700;font-size:17px;padding-top:5px;border-top:2px solid var(--line)}.w{color:var(--muted);font-size:13px}.we .n{color:var(--muted)}
@@ -61,7 +61,7 @@ nav button{padding:9px 16px;border-radius:99px;color:var(--muted);font-weight:60
 .call{position:absolute;width:140px;height:68px;text-align:left;padding:8px 11px;border-radius:12px;background:var(--pn2);line-height:1.2}
 .call b{display:block;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.call span{font-weight:700;font-size:16px;display:block;white-space:nowrap}.call em{display:block;white-space:nowrap;font-style:normal;font-size:13px;color:var(--muted)}
 .call:hover{filter:brightness(1.12)}.call.v{background:var(--rl);color:#350A04}.call.v em{color:#5a1a10;font-weight:600}
-.strip{display:none}
+.strip,.daykey{display:none}
 
 /* painéis */
 .grid{display:grid;grid-template-columns:1.08fr 1.1fr 1.06fr 1fr;gap:16px;margin-top:16px;align-items:start}
@@ -134,7 +134,8 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
  .pend{padding:12px 14px}.pend span:last-child{margin-left:0}
  .ch{order:9}
  .rule{display:none}.strip{display:flex;gap:8px;overflow-x:auto;margin:18px -18px 0;padding:0 18px 4px;scrollbar-width:none;scroll-snap-type:x proximity}.strip::-webkit-scrollbar{display:none}
- .wk{flex:0 0 44px;height:64px;border-radius:13px;text-align:center;padding:8px 0 0;background:var(--pn);position:relative;scroll-snap-align:center}.wk span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}.wk b{font-size:18px}.wk.on{background:var(--yellow);color:var(--ink)}.wk.on span{color:#5a4300}.wk i{position:absolute;bottom:5px;left:19px;width:6px;height:6px;border-radius:50%;background:var(--text)}.wk i.v{background:var(--rl)}.wk i.ok{background:var(--gl)}.wk.on i{background:var(--ink)}
+ .wk{flex:0 0 44px;height:72px;border-radius:13px;text-align:center;padding:6px 0 20px;background:var(--pn);position:relative;scroll-snap-align:center}.wk span{display:block;font-size:12.5px;color:var(--muted);line-height:1.2}.wk b{font-size:18px}.wk.on{background:var(--yellow);color:var(--ink)}.wk.on span{color:#5a4300}.wk i{position:absolute;bottom:5px;left:0;right:0;height:12px;display:grid;place-items:center;color:var(--gl)}.wk i svg{width:14px;height:14px}.wk.due{box-shadow:inset 0 0 0 2px var(--rl)}.wk.due i:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rl)}.wk.late{background:var(--rl);color:#350A04}.wk.late span{color:#5a1a10}.wk.late i:before{background:#350A04}.wk.on:not(.late) i{color:var(--ink)}
+ .daykey{display:flex;gap:18px;margin-top:8px;font-size:14px;color:var(--muted)}.daykey.hide{display:none}.daykey span{display:flex;align-items:center;gap:6px}.daykey svg{width:15px;height:15px;color:var(--gl)}.daykey i{width:9px;height:9px;border-radius:50%;background:var(--rl)}
  .grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}.bills{margin:0 -18px;border-radius:26px;padding:18px}.nm b{font-size:17px}.vl{font-size:17px}.row{gap:12px;padding:11px 0}
  .sw{margin:0 -18px;padding:0 18px;touch-action:pan-y}.sw .row{background:var(--pn);margin:0 -18px;padding-left:18px;padding-right:18px}.under{position:absolute;inset:0;background:var(--green);display:flex;align-items:center;gap:6px;padding-left:22px;font-weight:800}.under{visibility:hidden}.drag .under,.leave .under{visibility:visible}.under svg{width:22px}.drag .row{transition:none;background:var(--pn2)}
  details .sw{margin:0 -12px;padding:0 12px}details .sw .row{background:var(--deep);margin:0 -12px;padding-left:12px;padding-right:12px}.sw .row.done{background:#174A4B}
@@ -169,7 +170,7 @@ dialog{border:0;padding:0;margin:auto;background:var(--pn);color:var(--text);bor
   <div class="t acc" id="boxAccount"><label for="accountBalanceInput">Saldo em conta</label><div class="accin">R$ <input id="accountBalanceInput" type="text" inputmode="decimal" autocomplete="off"></div><span>Fechamento</span><b id="tAvail"></b><small id="availHint"></small></div>
  </div></div>
  <div id="pending"></div>
- <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div>
+ <div class="rule" id="rule"><div class="plot" id="plot"></div></div><div class="strip" id="strip"></div><div class="daykey" id="dayKey"></div>
  <div class="grid">
   <div class="p bills"><h2>Despesas Fixas</h2><div class="sub" id="billsSub"></div><div class="pa"><button type="button" id="bulkExpenseBtn">⇄ Todos os status</button><button type="button" class="a-exp" data-add="expenses" data-panel>+ Despesa</button></div><div class="rows" id="openBills"></div><details id="paidBox" open><summary><span id="paidLabel"></span><b id="paidSum"></b></summary><div class="rows" id="paidBills"></div></details><details id="zeroBillBox"><summary><span id="zeroBillLabel"></span></summary><div class="rows" id="zeroBills"></div></details></div>
   <div class="p"><h2>Receitas</h2><div class="sub" id="incomeSub"></div><div class="pa"><button type="button" id="bulkIncomeBtn">⇄ Todos os status</button><button type="button" class="a-inc" data-add="incomes" data-panel>+ Receita</button></div><div class="rows" id="incomeRows"></div><details id="zeroIncomeBox"><summary><span id="zeroIncomeLabel"></span></summary><div class="rows" id="zeroIncomes"></div></details></div>
@@ -431,11 +432,12 @@ const WEEK='DSTQQSS';
 function renderRule(v,bills){
  const [y,m]=v.key.split('-').map(Number),last=new Date(y,m,0).getDate(),today=v.key===monthNow()?new Date().getDate():0,by={};
  bills.forEach(x=>{const d=dueInfo(x,v);if(d.day)(by[d.day]??=[]).push({x,d})});
- const any=Object.keys(by).length>0;$('rule').classList.toggle('hide',!any);$('strip').classList.toggle('hide',!any);if(!any)return;
+ const any=Object.keys(by).length>0;$('rule').classList.toggle('hide',!any);$('strip').classList.toggle('hide',!any);$('dayKey').classList.toggle('hide',!any);if(!any)return;
+ $('dayKey').innerHTML=`<span><i></i>Falta pagar</span><span>${CHECK}Tudo pago</span>`;
  const days=Array.from({length:last},(_,i)=>i+1),wd=d=>new Date(y,m-1,d).getDay();
  const strip=$('strip'),fresh=strip.dataset.key!==v.key;strip.dataset.key=v.key;
- strip.innerHTML=days.map(d=>{const all=by[d]||[],open=all.filter(o=>o.d.open),late=open.some(o=>o.d.late);return `<button type="button" class="wk${d===today?' on':''}" data-focus="${d}" aria-label="Dia ${d}${open.length?', '+plural(open.length,'conta a pagar','contas a pagar'):''}"><span>${WEEK[wd(d)]}</span><b>${d}</b>${all.length?`<i class="${late?'v':open.length?'':'ok'}"></i>`:''}</button>`}).join('');
- if(fresh&&strip.clientWidth){const on=strip.querySelector('.on')||strip.querySelector('i:not(.ok)')?.parentNode||strip.firstChild;strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+22}
+ strip.innerHTML=days.map(d=>{const all=by[d]||[],open=all.filter(o=>o.d.open),late=open.some(o=>o.d.late);return `<button type="button" class="wk${d===today?' on':''}${late?' due late':open.length?' due':''}" data-focus="${d}" aria-label="Dia ${d}${open.length?', '+plural(open.length,'conta a pagar','contas a pagar'):all.length?', tudo pago':''}"><span>${WEEK[wd(d)]}</span><b>${d}</b>${all.length?`<i>${open.length?'':CHECK}</i>`:''}</button>`}).join('');
+ if(fresh&&strip.clientWidth){const on=strip.querySelector('.on')||strip.querySelector('.due')||strip.firstChild;strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+22}
  const plot=$('plot'),W=plot.clientWidth;if(!W)return;
  const step=W/last,at=d=>(d-.5)*step,MAX=4,shown=d=>Math.min((by[d]||[]).length,MAX),stack=Math.max(1,...days.map(shown)),FLOOR=56,base=FLOOR+stack*32+8;
  // Balões das contas em aberto: procura um lugar sem encostar em outro balão nem cruzar o fio de ligação.
